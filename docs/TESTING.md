@@ -36,18 +36,17 @@
 - [ ] Run `npm run lint`, `npm run typecheck`, `npm run build`.
 
 
-## Visual system — single light neo-brutalist theme
+## Material You / Material 3 Expressive visual system
 
-- [ ] No Dark mode or theme selector is shown in desktop navigation or the mobile drawer.
-- [ ] The site uses the same warm neutral canvas and bold ink / forest / navy / rust palette on every active route.
-- [ ] No blurred glow, text shadow, glass blur or soft focus halo remains. Hard-edged offset shadows may be used sparingly.
-- [ ] Primary and secondary action buttons are pill shaped; icon-only actions are circular.
-- [ ] Key action icons use consistent circular containers, size and alignment.
-- [ ] Heading, body, label and control type sizes remain readable and consistent.
-- [ ] Desktop navigation remains one row at 1280px and 1440px widths with no overlap.
-- [ ] At tablet/mobile widths, navigation collapses to one header row and the drawer exposes all routes and language selection.
+- [ ] One stylesheet source of truth: app/globals.css; the old appended override layer is not imported.
+- [ ] Semantic primary / secondary / tertiary / surface / container / outline roles are used consistently.
+- [ ] Foreground and container pairs remain readable at all component states.
+- [ ] Cards, forms, chips, statuses and navigation share the same shape, spacing and tonal-elevation scales.
+- [ ] No neo-brutalist heavy outline, hard offset shadow, neon glow, excessive gradient or artificial glass effect remains.
+- [ ] Desktop app bar stays on one row at 1280px and 1440px without overlap.
+- [ ] Compact navigation exposes all primary destinations and all workspace routes.
 - [ ] Test overview, scholarship directory, scheme detail, checker, document review, rejection, services, tracker, planner and profile.
-- [ ] No horizontal page overflow at 375px, 768px, 1024px, 1280px or 1440px.
+- [ ] No horizontal overflow at 360px, 375px, 520px, 760px, 1000px, 1280px or 1440px.
 - [ ] Keyboard focus is visible on links, buttons, form controls and menus.
-- [ ] Reduced-motion preference disables nonessential spatial transitions.
-- [ ] Run \`npm run lint\`, \`npm run typecheck\`, \`npm run build\`.
+- [ ] Reduced-motion preference disables nonessential transitions.
+- [ ] Run npm run lint, npm run typecheck and npm run build.
