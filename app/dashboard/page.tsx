@@ -10,6 +10,7 @@ import {
 import { scholarshipSchemes } from '@/lib/scholarships';
 import { getReminders, getTracker } from '@/lib/storage';
 import type { Reminder, TrackerItem } from '@/lib/types';
+import { APP_LANGUAGES } from '@/lib/languages';
 
 export default function DashboardPage() {
   const [items, setItems] = useState<TrackerItem[]>([]);
@@ -79,7 +80,7 @@ export default function DashboardPage() {
       </div>
 
       <aside className="dashboard-hero-aside">
-        <div className="hero-aside-heading"><b>Start with one useful step</b><span>4 simple stages</span></div>
+        <div className="hero-aside-heading"><b>Quick start</b><span>2 useful actions</span></div>
         <Link href="/eligibility-checker" className="hero-start-link">
           <span className="hero-start-icon"><ShieldCheck size={20} /></span>
           <span className="hero-start-copy"><b>Check your eligibility</b><small>Compare your details with scheme conditions.</small></span>
@@ -98,7 +99,7 @@ export default function DashboardPage() {
       <div className="dashboard-metric metric-purple"><span className="metric-icon"><GraduationCap size={19} /></span><div><small>SCHEME RECORDS</small><strong>{String(scholarshipSchemes.length).padStart(2, '0')}</strong><span>Curated references</span></div></div>
       <div className="dashboard-metric metric-teal"><span className="metric-icon"><Bookmark size={19} /></span><div><small>YOUR SHORTLIST</small><strong>{String(items.length).padStart(2, '0')}</strong><span>Saved opportunities</span></div></div>
       <div className="dashboard-metric metric-coral"><span className="metric-icon"><CalendarDays size={19} /></span><div><small>OPEN REMINDERS</small><strong>{String(pendingReminders).padStart(2, '0')}</strong><span>Personal follow-ups</span></div></div>
-      <div className="dashboard-metric metric-blue"><span className="metric-icon"><Languages size={19} /></span><div><small>LANGUAGES</small><strong>23</strong><span>Language options</span></div></div>
+      <div className="dashboard-metric metric-blue"><span className="metric-icon"><Languages size={19} /></span><div><small>LANGUAGES</small><strong>{APP_LANGUAGES.length}</strong><span>Language options</span></div></div>
     </section>
 
     <section className="dashboard-quick-section">

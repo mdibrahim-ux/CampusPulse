@@ -8,13 +8,13 @@
 - Server routes remain under `app/api/`. Visual redesigns must not move API contracts, data snapshots, storage keys or eligibility evaluation rules without a separately reviewed product change.
 
 ## Design system
-- `app/globals.css` is the single design-system source of truth. It defines Material You / Material 3 Expressive-inspired semantic colour roles, typography, spacing, shape, tonal elevation, motion and responsive layout.
+- `app/globals.css` is the single entry point and imports ordered modules in `app/styles/`: tokens, navigation, primitives, dashboard, scholarships, services, forms, workspace, scheme detail, content and responsive rules. Semantic colour roles are centralised in `tokens.css`.
 - Palette roles include primary electric blue, secondary teal, tertiary magenta / rose, expressive purple, coral, orange and warm yellow supporting containers; each has matching foreground and container roles. Use semantic token pairs rather than arbitrary raw colours.
 - Surfaces are separated through tonal contrast first, with restrained shadow elevation. Do not reintroduce neo-brutalist black outlines, hard offset shadows, neon glow, artificial glass effects or decorative gradients.
 - Shape scale is intentionally expressive: 8 / 12 / 16 / 22 / 28 / 34 px and fully rounded pill controls. Use circular icon containers for compact actions and rounded-square containers for larger feature icons.
 - Roboto is the primary typeface. Preserve a legible display / headline / title / body / label hierarchy with responsive type sizing and comfortable line height.
 - Motion uses short, purposeful transitions for press, selection, navigation and menus, and respects `prefers-reduced-motion`.
-- Desktop uses a horizontal app bar with primary destinations and a workspace menu. Compact layouts use a five-destination bottom bar and a secondary workspace sheet.
+- Wide desktop uses a horizontal app bar; medium/tablet layouts use a labelled adaptive navigation rail; compact phones use a four-destination bottom bar plus a keyboard-managed workspace sheet.
 
 ## Domain logic
 - `lib/scholarships.ts` contains scheme metadata, rule snapshots, required document IDs and a deterministic condition evaluator. Match state is calculated from user answers: potential match / needs more information / not a match. Documents missing are shown separately from eligibility conflicts.

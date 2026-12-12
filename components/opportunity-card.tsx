@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {useEffect,useState} from 'react';
-import {ArrowUpRight,Bookmark,BookmarkCheck,ExternalLink,ShieldCheck} from 'lucide-react';
+import {ArrowUpRight,Bookmark,BookmarkCheck,ShieldCheck} from 'lucide-react';
 import type {Opportunity} from '@/lib/types';
 import {getTracker,saveTracker} from '@/lib/storage';
 export function OpportunityCard({item}:{item:Opportunity}){

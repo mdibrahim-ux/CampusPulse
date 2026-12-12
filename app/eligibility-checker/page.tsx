@@ -34,7 +34,6 @@ export default function EligibilityCheckerPage(){
  const potential=results.filter(r=>r.status==='Potential match');
  const close=results.filter(r=>r.status==='Needs more information');
  const no=results.filter(r=>r.status==='Not a match');
- const current=steps[step];
  const next=()=>{
   if(step===0&&(!facts.studyLevel||!facts.courseMode)){
    setStepError('Choose your study level and course mode to continue.');
@@ -55,7 +54,7 @@ export default function EligibilityCheckerPage(){
   setShowResults(false);
  };
  return <div className="scholar-page eligibility-page">
-  <SectionHeading eyebrow="SCHOLARSHIP INTELLIGENCE / GUIDED CHECK" title="Find schemes worth checking." description="A short, guided comparison of your study details, scheme conditions and available documents. You can skip anything you are unsure about." tone="blue"/>
+  <SectionHeading eyebrow="SCHOLARSHIP INTELLIGENCE / GUIDED CHECK" title="Find schemes worth checking." description="A short, guided comparison of your study details, scheme conditions and available documents. You can skip anything you are unsure about." tone="blue" icon={ShieldCheck}/>
   <div className="scholar-notice"><ShieldCheck size={18}/><div><b>Your answers stay in this browser.</b><p>This checker does not submit an application or ask for Aadhaar, OTR, bank-account numbers or uploaded identity documents.</p></div></div>
   <div className="checker-layout">
    <div className="checker-main">

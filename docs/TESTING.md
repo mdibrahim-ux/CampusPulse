@@ -44,9 +44,12 @@
 - [ ] Cards, forms, chips, statuses and navigation share the same shape, spacing and tonal-elevation scales.
 - [ ] No neo-brutalist heavy outline, hard offset shadow, neon glow, excessive gradient or artificial glass effect remains.
 - [ ] Desktop app bar stays on one row at 1280px and 1440px without overlap.
+- [ ] Tablet widths use a labelled navigation rail without crushing main content.
 - [ ] Compact navigation exposes all primary destinations and all workspace routes.
+- [ ] The workspace sheet closes on Escape and outside/close actions, traps focus while open, and offers language selection.
+- [ ] Services hero category shortcuts actually filter the service directory; search and chip filters combine correctly.
 - [ ] Test overview, scholarship directory, scheme detail, checker, document review, rejection, services, tracker, planner and profile.
-- [ ] No horizontal overflow at 360px, 375px, 520px, 760px, 1000px, 1280px or 1440px.
+- [ ] No horizontal overflow at 360px, 375px, 520px, 760px, 900px, 1024px, 1280px or 1440px.
 - [ ] Keyboard focus is visible on links, buttons, form controls and menus.
 - [ ] Reduced-motion preference disables nonessential transitions.
 - [ ] Run npm run lint, npm run typecheck and npm run build.

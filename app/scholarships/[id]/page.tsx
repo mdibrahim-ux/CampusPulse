@@ -27,7 +27,7 @@ export default async function ScholarshipDetailPage({params}:{params:Promise<{id
     <span className="scheme-provider"><ShieldCheck size={15}/> {s.provider}</span>
     {brand&&<a className="scheme-detail-credit" href={brand.imageUrl} target="_blank" rel="noreferrer">Visual identity: {brand.imageSource} <ExternalLink size={11}/></a>}
    </div>
-   <div className="scheme-hero-badge">₹<small>STUDENT<br/>SUPPORT</small></div>
+   <aside className="scheme-hero-amount"><span>INDICATIVE SUPPORT</span><b>{s.amount}</b><small>Refer to the current scheme guideline for applicable components and limits.</small></aside>
   </section>
 
   <div className="scheme-detail-grid">
