@@ -92,13 +92,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!mobileOpen) return;
     const previousFocus = document.activeElement as HTMLElement | null;
+    const menuButton = menuButtonRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     mobilePanelRef.current?.focus();
     return () => {
       document.body.style.overflow = previousOverflow;
       if (previousFocus?.isConnected) previousFocus.focus();
-      else menuButtonRef.current?.focus();
+      else menuButton?.focus();
     };
   }, [mobileOpen]);
 

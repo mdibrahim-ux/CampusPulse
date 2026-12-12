@@ -49,7 +49,7 @@ export default function StudentServicesPage(){
 
   <section className="services-featured">
    <div className="services-section-head">
-    <div><span className="eyebrow">EDITOR'S STARTING POINTS</span><h2>Useful places to begin.</h2></div>
+    <div><span className="eyebrow">EDITOR&apos;S STARTING POINTS</span><h2>Useful places to begin.</h2></div>
     <span className="services-count">{featured.length} featured resources · {studentServices.length} total</span>
    </div>
    <div className="services-feature-grid">
