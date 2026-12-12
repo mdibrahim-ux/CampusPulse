@@ -1,5 +1,6 @@
 import type {Metadata,Viewport} from 'next';
 import './globals.css';
+import './material-you.css';
 import {AppShell} from '@/components/app-shell';
 import {LanguageProvider} from '@/components/language-provider';
 
@@ -9,7 +10,7 @@ export const metadata:Metadata={
 };
 
 export const viewport:Viewport={
-  themeColor:'#3949AB',
+  themeColor:'#5A43B4',
 };
 
 export default function RootLayout({children}:{children:React.ReactNode}){

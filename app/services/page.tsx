@@ -1,26 +1,31 @@
 'use client';
+
 import {useMemo,useState} from 'react';
-import {ArrowUpRight,Bus,Cloud,Code2,FileCheck2,GraduationCap,Landmark,Palette,Search,ShieldCheck,Wallet,ArrowRight,Compass,Ticket} from 'lucide-react';
+import {ArrowUpRight,Bus,Cloud,Code2,FileCheck2,GraduationCap,Landmark,Palette,Search,ShieldCheck,Wallet,ArrowRight,Compass,CheckCircle2} from 'lucide-react';
 import {serviceCategories,studentServices} from '@/lib/services';
+
 const iconFor=(category:string)=>category==='Transport'?Bus:category==='Academic records'?FileCheck2:category==='Education finance'?Wallet:category==='Developer tools'?Code2:category==='Design tools'?Palette:category==='Cloud & learning'?Cloud:GraduationCap;
+
 export default function StudentServicesPage(){
  const [category,setCategory]=useState<(typeof serviceCategories)[number]>('All');
  const [query,setQuery]=useState('');
  const filtered=useMemo(()=>studentServices.filter(s=>(category==='All'||s.category===category)&&[s.name,s.summary,...s.tags].join(' ').toLowerCase().includes(query.toLowerCase())),[category,query]);
  const featured=studentServices.filter(s=>s.featured);
+ const heroCategories=serviceCategories.filter(item=>item!=='All').slice(0,4);
+
  return <div className="services-page">
   <section className="services-hero">
    <div className="services-hero-copy">
-    <span className="services-hero-kicker"><Compass size={15}/> THE CAMPUS TOOLKIT</span>
+    <span className="services-hero-kicker"><Compass size={16}/> THE CAMPUS TOOLKIT</span>
     <h1>Everything outside<br/><em>the classroom.</em></h1>
     <p>Discover practical services that make college life easier — from getting to campus and managing fees to creating with professional student tools.</p>
-    <div className="services-hero-actions"><a href="#service-directory" className="services-hero-button">Explore the toolkit <ArrowDownIcon/></a><span><ShieldCheck size={14}/> Student-focused resources</span></div>
+    <div className="services-hero-actions"><a href="#service-directory" className="services-hero-button">Explore the toolkit <ArrowRight size={16}/></a><span><ShieldCheck size={14}/> Student-focused resources</span></div>
    </div>
-   <div className="services-hero-visual" aria-hidden="true">
-    <div className="services-visual-disc disc-one"/><div className="services-visual-disc disc-two"/>
-    <div className="services-visual-tile tile-main"><span><GraduationCap size={27}/></span><b>STUDENT<br/>LIFE, SORTED.</b><small>COMMUTE · CREATE · LEARN</small></div>
-    <div className="services-visual-tile tile-float"><Ticket size={21}/><div><b>One useful place</b><small>Everyday campus essentials</small></div></div>
-    <span className="services-visual-spark">✳</span>
+   <div className="services-hero-visual" aria-label="Student service categories">
+    <div className="services-category-mosaic">
+     {heroCategories.map(item=>{const Icon=iconFor(item);return <div className="services-category-tile" key={item}><span><Icon size={20}/></span><b>{item}</b></div>})}
+    </div>
+    <div className="services-hero-note"><CheckCircle2 size={15}/> Browse by the task you need to complete.</div>
    </div>
   </section>
   <div className="services-callouts"><div><Bus/><b>Get to campus</b><span>Transport concessions and pass applications</span></div><div><Code2/><b>Use pro tools</b><span>Verified student software and cloud offers</span></div><div><Landmark/><b>Handle essentials</b><span>Academic records and education finance</span></div></div>
@@ -33,4 +38,3 @@ export default function StudentServicesPage(){
   <div className="services-disclaimer"><ShieldCheck size={17}/><p><b>CampusPulse is a discovery guide, not the service provider.</b> Benefits, dates, fees, location coverage and eligibility can change. Always verify the current terms with the official provider before applying. We never ask for portal passwords, OTPs, Aadhaar numbers or bank details.</p></div>
  </div>;
 }
-function ArrowDownIcon(){return <ArrowRight size={16}/>}

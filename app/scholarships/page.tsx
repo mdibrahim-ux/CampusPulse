@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import {useMemo,useState} from 'react';
-import {ArrowRight,ArrowUpRight,Search,ShieldCheck,GraduationCap,Sparkles,BookOpenCheck,Landmark} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,Search,ShieldCheck,GraduationCap,BookOpenCheck,Landmark,FileCheck2,Scale} from 'lucide-react';
 import {scholarshipSchemes} from '@/lib/scholarships';
 import {ScholarshipCard} from '@/components/scholarship-card';
 
@@ -21,22 +21,21 @@ export default function ScholarshipsPage(){
   return <div className="scholarship-directory-page">
     <section className="directory-hero">
       <div className="directory-hero-copy">
-        <span className="directory-hero-kicker"><GraduationCap size={15}/> THE SCHOLARSHIP LIBRARY</span>
+        <span className="directory-hero-kicker"><GraduationCap size={16}/> THE SCHOLARSHIP LIBRARY</span>
         <h1>Find support that <em>fits your journey.</em></h1>
         <p>Explore curated schemes, understand the rules and follow the official source before you apply. Start with your situation, not a maze of forms.</p>
         <div className="directory-hero-actions">
           <Link href="/eligibility-checker" className="directory-hero-primary">Check my eligibility <ArrowRight size={16}/></Link>
           <a href="https://scholarships.gov.in/All-Scholarships" target="_blank" rel="noreferrer" className="directory-hero-secondary">Official NSP catalogue <ArrowUpRight size={15}/></a>
         </div>
-        <div className="directory-hero-proof"><span><ShieldCheck size={14}/> Clear conditions</span><span><BookOpenCheck size={14}/> Official links</span><span><Sparkles size={14}/> Easy comparison</span></div>
+        <div className="directory-hero-proof"><span><ShieldCheck size={14}/> Clear conditions</span><span><BookOpenCheck size={14}/> Official links</span><span><Scale size={14}/> Compare schemes</span></div>
       </div>
-      <div className="directory-hero-art" aria-hidden="true">
-        <div className="directory-art-orbit orbit-a"/><div className="directory-art-orbit orbit-b"/>
-        <div className="directory-art-medallion"><Landmark size={48}/></div>
-        <div className="directory-art-card art-card-top"><span>MERIT + NEED BASED</span><b>Find your match.</b><small>One clear comparison at a time.</small></div>
-        <div className="directory-art-card art-card-bottom"><span className="directory-art-check"><ShieldCheck size={17}/></span><div><b>Rules made clearer</b><small>Compare before you apply</small></div></div>
-        <span className="directory-art-spark">✳</span>
-      </div>
+      <aside className="directory-hero-aside">
+        <div className="directory-aside-total"><strong>{String(scholarshipSchemes.length).padStart(2,'0')}</strong><span>SCHEME RECORDS<br/>IN THIS COLLECTION</span></div>
+        <div className="directory-aside-row"><span><FileCheck2 size={17}/></span><div><b>Conditions made clearer</b><small>Understand the rules before you begin.</small></div></div>
+        <div className="directory-aside-row"><span><ShieldCheck size={17}/></span><div><b>Official sources linked</b><small>Continue to the provider for the final application.</small></div></div>
+        <div className="directory-aside-row"><span><Landmark size={17}/></span><div><b>Student-focused reference</b><small>Curated information, not a government portal.</small></div></div>
+      </aside>
     </section>
 
     <section className="directory-toolbar" aria-label="Scholarship search and filters">

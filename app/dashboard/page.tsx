@@ -2,11 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   ArrowRight, ArrowUpRight, Bookmark, CalendarClock, CheckCircle2,
   FileSearch, GraduationCap, ShieldCheck, ClipboardCheck, CalendarDays,
-  Landmark, Zap, Sparkles, Languages, Compass, ShieldAlert
+  Landmark, Languages, ShieldAlert
 } from 'lucide-react';
 import { scholarshipSchemes } from '@/lib/scholarships';
 import { getReminders, getTracker } from '@/lib/storage';
@@ -66,121 +65,46 @@ export default function DashboardPage() {
   return <div className="overview-page">
     <section className="dashboard-hero">
       <div className="dashboard-hero-copy">
-        <span className="dashboard-kicker"><i /> YOUR NEXT CHAPTER STARTS HERE</span>
-        <h1>Big goals.<br /><em>Real support.</em></h1>
-        <p>Scholarships, documents and student services — organised around the next step that matters to you.</p>
+        <span className="dashboard-kicker"><i /> YOUR STUDENT DASHBOARD</span>
+        <h1>Make your next move <em>count.</em></h1>
+        <p>Find financial support, understand the application process and keep the practical parts of student life in one clear place.</p>
         <div className="dashboard-hero-actions">
           <Link href="/eligibility-checker" className="hero-cta hero-cta-primary">Check my eligibility <ArrowRight size={17} /></Link>
-          <Link href="/scholarships" className="hero-cta hero-cta-ghost">Explore scholarships <ArrowUpRight size={17} /></Link>
+          <Link href="/scholarships" className="hero-cta hero-cta-ghost">Browse scholarships <ArrowUpRight size={17} /></Link>
         </div>
         <div className="dashboard-proof">
           <span><ShieldCheck size={15} /> Official sources linked</span>
-          <span><Zap size={15} /> Built around student action</span>
+          <span><Languages size={15} /> 23 language options</span>
         </div>
       </div>
 
-      <div className="dashboard-hero-art" aria-hidden="true">
-        <div className="hero-art-glow hero-art-glow-one" />
-        <div className="hero-art-glow hero-art-glow-two" />
-        <div className="hero-art-ring hero-art-ring-one" />
-        <div className="hero-art-ring hero-art-ring-two" />
-        <div className="hero-campus-illustration">
-          <svg viewBox="0 0 540 420">
-            <defs>
-              <linearGradient id="campusBase" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#F9D77E" /><stop offset="1" stopColor="#F29B79" />
-              </linearGradient>
-              <linearGradient id="campusWall" x1="0" y1="0" x2="0.9" y2="1">
-                <stop offset="0" stopColor="#FFFFFF" /><stop offset="1" stopColor="#DDE6FF" />
-              </linearGradient>
-              <linearGradient id="campusSide" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#A9B6F4" /><stop offset="1" stopColor="#7182D7" />
-              </linearGradient>
-              <linearGradient id="campusRoof" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#FFB4A6" /><stop offset="1" stopColor="#F46F83" />
-              </linearGradient>
-              <filter id="campusShadow" x="-30%" y="-30%" width="170%" height="180%">
-                <feDropShadow dx="0" dy="15" stdDeviation="12" floodColor="#1A236B" floodOpacity=".22" />
-              </filter>
-            </defs>
-            <ellipse cx="282" cy="350" rx="205" ry="42" fill="#17235E" opacity=".18" />
-            <g filter="url(#campusShadow)">
-              <path d="M70 285 276 178 490 285 282 397Z" fill="url(#campusBase)" />
-              <path d="M70 285 276 178 276 215 70 323Z" fill="#ECA46E" />
-              <path d="M276 178 490 285 490 322 276 215Z" fill="#D98775" />
-              <path d="M148 235 271 171 397 235 273 302Z" fill="#5B69B8" />
-              <path d="M148 235 273 302 273 356 148 289Z" fill="#DCE4FC" />
-              <path d="M273 302 397 235 397 290 273 356Z" fill="url(#campusSide)" />
-              <path d="M130 225 271 151 415 225 273 300Z" fill="url(#campusRoof)" />
-              <path d="M130 225 273 300 273 319 130 244Z" fill="#D95E75" />
-              <path d="M273 300 415 225 415 244 273 319Z" fill="#BA526A" />
-              <path d="M181 211 271 163 363 211 272 260Z" fill="#FFF8E7" />
-              <path d="M181 211 272 260 272 273 181 224Z" fill="#D5DDFC" />
-              <path d="M272 260 363 211 363 224 272 273Z" fill="#8F9BDD" />
-              <path d="M222 230 272 203 323 230 272 257Z" fill="#4555A8" />
-              <path d="M222 230 272 257 272 304 222 277Z" fill="#FFF0D5" />
-              <path d="M272 257 323 230 323 277 272 304Z" fill="#CED8F8" />
-              <path d="M237 239 272 221 307 239 272 258Z" fill="#FFB969" />
-              <path d="M237 239 272 258 272 300 237 281Z" fill="#F4A85F" />
-              <path d="M272 258 307 239 307 281 272 300Z" fill="#D77D62" />
-              <path d="M163 244 194 261 194 291 163 274Z" fill="#5264B5" />
-              <path d="M354 244 383 229 383 258 354 274Z" fill="#5264B5" />
-              <path d="M163 244 178 252 178 273 163 265Z" fill="#FDF5E8" />
-              <path d="M354 244 369 236 369 257 354 265Z" fill="#FDF5E8" />
-              <path d="M247 181 271 168 295 181 271 194Z" fill="#F9E9CE" />
-              <path d="M247 181 271 194 271 209 247 196Z" fill="#E6D4C5" />
-              <path d="M271 194 295 181 295 196 271 209Z" fill="#A6B3E8" />
-              <path d="M271 151 271 118" stroke="#FFF7E8" strokeWidth="6" strokeLinecap="round" />
-              <path d="M271 120 271 96 297 108Z" fill="#FFD166" stroke="#FFF7E8" strokeWidth="3" />
-            </g>
-            <g transform="translate(370 78) rotate(12)">
-              <path d="M0 18 48 0 96 18 48 39Z" fill="#FFD166" />
-              <path d="M0 18 48 39 96 18" fill="none" stroke="#7252B8" strokeWidth="3" />
-              <path d="M48 39V73" stroke="#FFD166" strokeWidth="4" strokeLinecap="round" />
-              <path d="M48 73q12 0 12 10" fill="none" stroke="#FFD166" strokeWidth="4" strokeLinecap="round" />
-            </g>
-            <g transform="translate(85 111)">
-              <circle cx="25" cy="25" r="25" fill="#5AC8B2" />
-              <path d="M13 26 22 35 39 16" fill="none" stroke="#123D59" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-            </g>
-            <g transform="translate(420 292)">
-              <circle cx="22" cy="22" r="22" fill="#FFB0A1" />
-              <path d="M22 10V34M10 22H34" stroke="#8A3553" strokeWidth="4" strokeLinecap="round" />
-            </g>
-          </svg>
-        </div>
-        <motion.div className="hero-float-card hero-match-card"
-          initial={{ opacity: 0, y: 15, rotate: 5 }}
-          animate={{ opacity: 1, y: 0, rotate: 3 }}
-          transition={{ duration: .6, delay: .2 }}>
-          <div className="hero-match-top"><span className="hero-match-icon"><Sparkles size={15} /></span><span>SMART MATCH</span><b>LIVE</b></div>
-          <strong>04</strong>
-          <span className="hero-match-caption">steps to check your eligibility</span>
-          <div className="hero-match-progress"><i /></div>
-        </motion.div>
-        <motion.div className="hero-float-card hero-support-card"
-          initial={{ opacity: 0, y: 18, rotate: -7 }}
-          animate={{ opacity: 1, y: 0, rotate: -4 }}
-          transition={{ duration: .65, delay: .35 }}>
-          <span className="hero-support-symbol"><GraduationCap size={19} /></span>
-          <div><b>Find your support</b><small>Scholarships · Services · Guidance</small></div>
-          <ArrowUpRight size={16} />
-        </motion.div>
-        <div className="hero-language-tag"><Languages size={14} /><span>23 INDIAN LANGUAGES</span></div>
-      </div>
+      <aside className="dashboard-hero-aside">
+        <div className="hero-aside-heading"><b>Start with one useful step</b><span>4 simple stages</span></div>
+        <Link href="/eligibility-checker" className="hero-start-link">
+          <span className="hero-start-icon"><ShieldCheck size={20} /></span>
+          <span className="hero-start-copy"><b>Check your eligibility</b><small>Compare your details with scheme conditions.</small></span>
+          <ArrowRight size={17} />
+        </Link>
+        <Link href="/scholarships" className="hero-start-link">
+          <span className="hero-start-icon"><GraduationCap size={20} /></span>
+          <span className="hero-start-copy"><b>Find relevant scholarships</b><small>Review benefits, rules and official application links.</small></span>
+          <ArrowRight size={17} />
+        </Link>
+        <div className="hero-aside-note"><CheckCircle2 size={17} /><span>CampusPulse is a guide. Final eligibility and application decisions remain with the official provider.</span></div>
+      </aside>
     </section>
 
     <section className="dashboard-metric-row" aria-label="CampusPulse at a glance">
-      <div className="dashboard-metric metric-purple"><span className="metric-icon"><GraduationCap size={18} /></span><div><small>SCHEME RECORDS</small><strong>{String(scholarshipSchemes.length).padStart(2, '0')}</strong><span>Curated references</span></div></div>
-      <div className="dashboard-metric metric-teal"><span className="metric-icon"><Bookmark size={18} /></span><div><small>YOUR SHORTLIST</small><strong>{String(items.length).padStart(2, '0')}</strong><span>Saved opportunities</span></div></div>
-      <div className="dashboard-metric metric-coral"><span className="metric-icon"><CalendarDays size={18} /></span><div><small>OPEN REMINDERS</small><strong>{String(pendingReminders).padStart(2, '0')}</strong><span>Next steps to remember</span></div></div>
-      <div className="dashboard-metric metric-blue"><span className="metric-icon"><Languages size={18} /></span><div><small>LANGUAGES</small><strong>23</strong><span>Inclusive access</span></div></div>
+      <div className="dashboard-metric metric-purple"><span className="metric-icon"><GraduationCap size={19} /></span><div><small>SCHEME RECORDS</small><strong>{String(scholarshipSchemes.length).padStart(2, '0')}</strong><span>Curated references</span></div></div>
+      <div className="dashboard-metric metric-teal"><span className="metric-icon"><Bookmark size={19} /></span><div><small>YOUR SHORTLIST</small><strong>{String(items.length).padStart(2, '0')}</strong><span>Saved opportunities</span></div></div>
+      <div className="dashboard-metric metric-coral"><span className="metric-icon"><CalendarDays size={19} /></span><div><small>OPEN REMINDERS</small><strong>{String(pendingReminders).padStart(2, '0')}</strong><span>Personal follow-ups</span></div></div>
+      <div className="dashboard-metric metric-blue"><span className="metric-icon"><Languages size={19} /></span><div><small>LANGUAGES</small><strong>23</strong><span>Language options</span></div></div>
     </section>
 
     <section className="dashboard-quick-section">
       <div className="dashboard-section-heading">
-        <div><span className="section-overline">START WITH A SINGLE STEP</span><h2>What do you need today?</h2></div>
-        <span className="dashboard-heading-note"><Compass size={15} /> Your student toolkit</span>
+        <div><span className="section-overline">STUDENT TOOLS</span><h2>What do you need today?</h2><p>Go straight to the task you want to complete.</p></div>
+        <span className="dashboard-heading-note"><ClipboardCheck size={15} /> Your student toolkit</span>
       </div>
       <div className="dashboard-action-grid">
         <Link href="/scholarships" className="dashboard-action action-violet">
@@ -193,7 +117,7 @@ export default function DashboardPage() {
         </Link>
         <Link href="/document-review" className="dashboard-action action-yellow">
           <span className="action-icon"><FileSearch size={21} /></span><span className="action-number">03</span>
-          <b>Review a document</b><small>Understand purpose and visible document issues.</small><span className="action-arrow"><ArrowUpRight size={18}/></span>
+          <b>Review a document</b><small>Understand its purpose and check common issues.</small><span className="action-arrow"><ArrowUpRight size={18}/></span>
         </Link>
         <Link href="/rejection-analyzer" className="dashboard-action action-coral">
           <span className="action-icon"><ShieldAlert size={21} /></span><span className="action-number">04</span>
@@ -226,7 +150,7 @@ export default function DashboardPage() {
           <div className="category-chart" role="img" aria-label={'Scheme categories in the current reference set: '+categories.map(category=>category.label+' '+category.count).join(', ')}>
             {categories.map((category,index)=><div className="category-row" key={category.label}>
               <div><span>{category.label}</span><b>{category.count}</b></div>
-              <span className="category-track"><motion.i initial={{scaleX:0}} whileInView={{scaleX:category.share}} viewport={{once:true,amount:.7}} transition={{duration:.48,delay:index*.06,ease:[.22,1,.36,1]}} className={'category-fill category-fill-'+index}/></span>
+              <span className="category-track"><i className={'category-fill category-fill-'+index} style={{width:(category.share*100)+'%'}} /></span>
             </div>)}
           </div>
           <div className="overview-footnote">Counts describe the {scholarshipSchemes.length} scheme records stored in CampusPulse, not the full national catalogue.</div>

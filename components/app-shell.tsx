@@ -6,25 +6,25 @@ import { MotionConfig, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import {
   ArrowUpRight, Bookmark, CalendarDays, FileSearch, GraduationCap,
-  LayoutDashboard, Menu, ShieldAlert, UserRound, X, BriefcaseBusiness,
-  BookOpenCheck, ChevronDown, Sparkles, Compass
+  LayoutDashboard, ShieldCheck, UserRound, X, BriefcaseBusiness,
+  BookOpenCheck, ChevronDown, MoreHorizontal, Compass, Menu
 } from 'lucide-react';
 import { getProfile } from '@/lib/storage';
 import { LanguageSelector } from '@/components/language-selector';
 import type { StudentProfile } from '@/lib/types';
 
 const primary = [
-  { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+  { href: '/dashboard', label: 'Home', icon: LayoutDashboard },
   { href: '/scholarships', label: 'Scholarships', icon: GraduationCap },
-  { href: '/eligibility-checker', label: 'Eligibility', icon: ShieldAlert },
-  { href: '/services', label: 'Student services', icon: BriefcaseBusiness }
+  { href: '/eligibility-checker', label: 'Eligibility', icon: ShieldCheck },
+  { href: '/services', label: 'Services', icon: BriefcaseBusiness }
 ];
 
 const workspace = [
   { href: '/tracker', label: 'Saved schemes', icon: Bookmark },
   { href: '/planner', label: 'My planner', icon: CalendarDays },
   { href: '/document-review', label: 'Document review', icon: FileSearch },
-  { href: '/rejection-analyzer', label: 'Rejection help', icon: ShieldAlert }
+  { href: '/rejection-analyzer', label: 'Rejection help', icon: ShieldCheck }
 ];
 
 function activePath(path: string, href: string) {
@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (path === '/') return <>{children}</>;
 
-  const renderLinks = (items: typeof primary, className: string) => items.map((item) => {
+  const renderLinks = (items: typeof primary | typeof workspace, className: string) => items.map((item) => {
     const Icon = item.icon;
     const active = activePath(path, item.href);
     return <Link
@@ -88,8 +88,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       aria-current={active ? 'page' : undefined}
     >
       <span className="nav-link-icon"><Icon size={17} strokeWidth={2} /></span>
-      <span>{item.label}</span>
-      {active && <span className="nav-active-dot" />}
+      <span className="nav-link-label">{item.label}</span>
+      <span className="nav-active-dot" />
     </Link>;
   });
 
@@ -123,27 +123,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="shell-avatar">{initials || <UserRound size={16} />}</span>
                 <span className="shell-profile-name">{firstName}</span>
               </Link>
-              <button type="button" className="mobile-menu-button" onClick={() => setMobileOpen(true)} aria-label="Open navigation">
-                <Menu size={21} />
+              <button type="button" className="mobile-menu-button" onClick={() => setMobileOpen(true)} aria-label="Open workspace menu">
+                <Menu size={20} />
               </button>
             </div>
           </div>
         </header>
 
         {mobileOpen && <>
-          <button className="mobile-nav-scrim" type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />
-          <aside className="mobile-nav-panel" aria-label="Mobile navigation">
+          <button className="mobile-nav-scrim" type="button" aria-label="Close workspace menu" onClick={() => setMobileOpen(false)} />
+          <aside className="mobile-nav-panel" role="dialog" aria-modal="true" aria-label="Student workspace">
             <div className="mobile-nav-head">
               <Brand />
-              <button type="button" className="mobile-nav-close" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={19} /></button>
+              <button type="button" className="mobile-nav-close" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={19} /></button>
             </div>
             <div className="mobile-nav-welcome">
               <span className="mobile-nav-avatar">{initials || <UserRound size={19} />}</span>
               <div><b>Hello, {firstName}</b><small>Your student workspace</small></div>
-            </div>
-            <div className="mobile-nav-group">
-              <span className="mobile-nav-label">EXPLORE</span>
-              {renderLinks(primary, 'mobile-nav-link')}
             </div>
             <div className="mobile-nav-group">
               <span className="mobile-nav-label">YOUR WORKSPACE</span>
@@ -152,24 +148,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="nav-link-icon"><UserRound size={17} /></span><span>My profile</span>
               </Link>
             </div>
-            <div className="mobile-nav-foot"><Sparkles size={16} /><span>Student support, made clearer.</span></div>
+            <div className="mobile-nav-foot"><MoreHorizontal size={16} /><span>Saved items, reminders and document tools in one place.</span></div>
           </aside>
         </>}
 
         <main className="app-main">
           <MotionConfig reducedMotion="user">
             <motion.div key={path} className="route-stage"
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: .22, ease: [.22, 1, .36, 1] }}>
+              initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: .16, ease: [.2, .8, .2, 1] }}>
               {children}
             </motion.div>
           </MotionConfig>
         </main>
+
         <footer className="shell-footer">
           <Brand />
-          <span>Independent student guide · Always verify with official scheme sources</span>
-          <span className="footer-local"><i /> BUILT FOR STUDENTS ACROSS INDIA</span>
+          <span>Independent student guide · Verify scheme details with official sources</span>
+          <span className="footer-local"><i /> MADE FOR STUDENTS ACROSS INDIA</span>
         </footer>
+
+        <nav className="mobile-bottom-nav" aria-label="Primary navigation">
+          {renderLinks(primary, 'mobile-bottom-link')}
+          <button type="button" className={'mobile-bottom-more' + (mobileOpen ? ' active' : '')} onClick={() => setMobileOpen((value) => !value)} aria-expanded={mobileOpen} aria-label="Open more navigation">
+            <span><MoreHorizontal size={20} /></span>
+            <span>More</span>
+          </button>
+        </nav>
       </div>
     </div>
   </MotionConfig>;

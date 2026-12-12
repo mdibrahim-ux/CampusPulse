@@ -17,9 +17,7 @@ export function SectionHeading({
         {action && <div className="section-hero-action">{action}</div>}
       </div>
       <div className="section-hero-visual" aria-hidden="true">
-        <div className="section-hero-orbit" />
-        <div className="section-hero-mark"><BookOpenCheck size={36} /></div>
-        <span>YOUR NEXT STEP<br />STARTS HERE</span>
+        <span className="section-hero-mark"><BookOpenCheck size={30} /></span>
       </div>
     </section>
   );
