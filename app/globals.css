@@ -1025,6 +1025,30 @@ input[type=file] { min-height: 0; padding: 0; border: 0; box-shadow: none; backg
 .story-step-foot > svg { color: var(--md-secondary); }
 .story-step-index { margin-left: auto; font-size: 8px; font-weight: 800; }
 
+
+/* ROUTE-SPECIFIC DETAILS AND SMALL REUSABLE STATES */
+.nav-link-label { display: inline-block; line-height: 1.2; }
+.mobile-nav-link .nav-link-label { flex: 1; }
+.dashboard-personal-card { min-width: 0; }
+.dashboard-text-link { display: inline-flex; align-items: center; gap: 6px; color: var(--md-primary-dark); font-size: 11px; font-weight: 750; }
+.dashboard-text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.deadlines-panel { background: var(--md-surface); }
+.reference-panel { background: #F6F2FC; border-color: #DDD1EF; }
+.reference-panel .dashboard-panel-head > span svg { color: var(--md-purple); }
+.eligibility-page .section-hero { background: var(--md-primary-container); }
+.office-directory-source { background: var(--md-secondary-container); border-color: #B8E3D8; }
+.scheme-support, .scheme-deadline { min-width: 0; }
+.scheme-support { background: #F8F4FF; }
+.scheme-deadline { background: #F2F8F5; }
+.scheme-support b { color: var(--md-primary-dark); }
+.scheme-deadline b { color: var(--md-secondary); }
+.scheme-official-button { background: var(--md-primary) !important; color: #fff !important; }
+.scheme-official-button:hover { background: var(--md-primary-dark) !important; }
+.scheme-check-button { background: var(--md-primary-container) !important; color: var(--md-on-primary-container) !important; }
+.scheme-check-button:hover { background: #D3DEFF !important; }
+.type-tag.lavender { background: var(--md-purple-container); color: var(--md-on-purple-container); }
+.source-kind { white-space: nowrap; }
+
 /* ACCESSIBILITY + RESPONSIVE LAYOUTS */
 @media (max-width: 1180px) {
   .header-inner { grid-template-columns: 185px minmax(0,1fr) auto; gap: 11px; }
