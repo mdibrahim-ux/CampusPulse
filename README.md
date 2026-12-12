@@ -76,10 +76,18 @@ The language preference is saved in this browser and applies across the app. Pag
 
 ### Enable translation
 
-Translation has two provider options. The easiest option is the OpenAI key already used by document/rejection analysis: when `OPENAI_API_KEY` is present, CampusPulse can translate the interface without separate BHASHINI credentials. BHASHINI is preferred when its keys are configured.
+CampusPulse uses **LibreTranslate**, a free and open-source machine-translation API powered by the Argos Translate engine, as its default interface translator. The server uses a no-key community instance by default, so no private key needs to be committed to GitHub or exposed in browser code.
 
-1. For BHASHINI, register at https://bhashini.gov.in/ and create a project/API key in the ULCA profile.
-2. Add the values to `.env.local` (server-side only) when using BHASHINI:
+For a self-hosted or managed LibreTranslate server, configure these values in `.env.local` or Vercel Project → Settings → Environment Variables:
+
+```env
+LIBRETRANSLATE_URL=https://your-translation-server.example
+LIBRETRANSLATE_API_KEY=your_key_if_required
+```
+
+`LIBRETRANSLATE_API_KEY` is optional and is only sent from the server when the selected instance requires it. The default community instance is best-effort and may have rate limits, downtime, or fewer language pairs than the 23 choices in the selector. For a reliable production service, self-host LibreTranslate or use a managed instance.
+
+Fallback order: LibreTranslate → BHASHINI (when credentials are configured) → OpenAI (when `OPENAI_API_KEY` is configured). BHASHINI can provide wider Indic-language coverage. To enable it, register at https://bhashini.gov.in/ and add these server-side values:
 
 ```env
 BHASHINI_USER_ID=your_ulca_user_id
@@ -87,10 +95,9 @@ BHASHINI_ULCA_API_KEY=your_ulca_api_key
 BHASHINI_PIPELINE_ID=64392f96daac500b55c543cd
 ```
 
-3. Restart Next.js. Choose a language from the globe selector in the top bar.
+OpenAI fallback: set `OPENAI_API_KEY` and `OPENAI_MODEL` (also used by document/rejection analysis). Interface translations are sent to the provider and cached in this browser. If the configured services do not support the chosen language pair, the selector shows an error and lets the student retry; it does not claim the page was translated when it was not.
 
-OpenAI fallback: set `OPENAI_API_KEY` and `OPENAI_MODEL` (the same key used for document/rejection analysis). Interface text batches are sent to the OpenAI Responses API with storage disabled, and returned translations are cached in the browser. BHASHINI remains preferred when configured. If neither provider is configured, CampusPulse keeps the page in English and shows a small status icon; hover it for setup details. It never displays a false “translated” state. Bhashini availability, model quality, usage limits and charges are controlled by the selected project and current service terms.
-
+Choose a language from the globe selector in the top bar. The language preference is saved in this browser. User-entered values and document-analysis content are excluded from the page translator; analysis reports are requested directly in the selected language.
 ## Automatic NSP officer-source monitoring
 
 A GitHub Actions workflow checks the official NSP Officers and Public pages every day at 09:00 India time and updates `public/data/officer-source-status.json` with page availability and the portal's own “Last update” marker.

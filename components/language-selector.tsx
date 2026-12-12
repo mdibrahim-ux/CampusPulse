@@ -9,9 +9,9 @@ export function LanguageSelector() {
   const statusText = status === "translating"
     ? "Translating the interface"
     : status === "needs-setup"
-      ? "Add OPENAI_API_KEY or BHASHINI credentials to enable translation"
+      ? "The translation provider needs configuration"
       : status === "error"
-        ? "Translation service unavailable. Retry."
+        ? "Translation service unavailable or language pair unsupported. Retry."
         : "Choose your display language";
 
   return <div className="language-control" data-no-translate>
