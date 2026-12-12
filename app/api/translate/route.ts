@@ -158,6 +158,102 @@ async function translateWithMyMemory(texts: string[], targetLanguage: string): P
   return { translations, partial };
 }
 
+type PipelineTaskConfig = {
+  language?: { sourceLanguage?: string; targetLanguage?: string };
+  serviceId?: string;
+  modelId?: string;
+};
+type PipelineConfigurationResponse = {
+  pipelineResponseConfig?: Array<{ taskType?: string; config?: PipelineTaskConfig | PipelineTaskConfig[] }>;
+  pipelineInferenceAPIEndPoint?: {
+    callbackUrl?: string;
+    inferenceApiKey?: { name?: string; value?: string };
+  };
+};
+type TranslationResponse = {
+  pipelineResponse?: Array<{ output?: Array<{ target?: string }> }>;
+};
+type PipelineConfig = {
+  serviceId: string;
+  modelId?: string;
+  callbackUrl: string;
+  authHeader: string;
+  authValue: string;
+};
+
+const configCache = new Map<string, PipelineConfig>();
+
+async function getPipelineConfig(targetLanguage: string): Promise<PipelineConfig> {
+  const cached = configCache.get(targetLanguage);
+  if (cached) return cached;
+
+  const userId = process.env.BHASHINI_USER_ID;
+  const apiKey = process.env.BHASHINI_ULCA_API_KEY;
+  if (!userId || !apiKey) throw new Error("BHASHINI credentials are not configured.");
+
+  const pipelineId = process.env.BHASHINI_PIPELINE_ID || "64392f96daac500b55c543cd";
+  const response = await fetch("https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "userID": userId, "ulcaApiKey": apiKey },
+    body: JSON.stringify({
+      pipelineTasks: [{ taskType: "translation", config: { language: { sourceLanguage: "en", targetLanguage } } }],
+      pipelineRequestConfig: { pipelineId }
+    }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000)
+  });
+
+  if (!response.ok) throw new Error("BHASHINI pipeline configuration failed.");
+  const data = await response.json() as PipelineConfigurationResponse;
+  const task = (data.pipelineResponseConfig || []).find((item) => item.taskType === "translation");
+  const rawConfig = task?.config;
+  const configs: PipelineTaskConfig[] = Array.isArray(rawConfig) ? rawConfig : rawConfig ? [rawConfig] : [];
+  const selected = configs.find((item) => item.language?.sourceLanguage === "en" && item.language?.targetLanguage === targetLanguage) || configs[0];
+  const endpoint = data.pipelineInferenceAPIEndPoint;
+
+  if (!selected?.serviceId || !endpoint?.callbackUrl || !endpoint.inferenceApiKey?.name || !endpoint.inferenceApiKey.value) {
+    throw new Error("BHASHINI does not expose a model for this language pair.");
+  }
+
+  const config: PipelineConfig = {
+    serviceId: selected.serviceId,
+    modelId: selected.modelId,
+    callbackUrl: endpoint.callbackUrl,
+    authHeader: endpoint.inferenceApiKey.name,
+    authValue: endpoint.inferenceApiKey.value
+  };
+  configCache.set(targetLanguage, config);
+  return config;
+}
+
+async function translateWithBhashini(texts: string[], targetLanguage: string): Promise<string[]> {
+  const config = await getPipelineConfig(targetLanguage);
+  const response = await fetch(config.callbackUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", [config.authHeader]: config.authValue },
+    body: JSON.stringify({
+      pipelineTasks: [{
+        taskType: "translation",
+        config: {
+          language: { sourceLanguage: "en", targetLanguage },
+          serviceId: config.serviceId,
+          ...(config.modelId ? { modelId: config.modelId } : {})
+        }
+      }],
+      inputData: { input: texts.map((source) => ({ source })) }
+    }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!response.ok) throw new Error("BHASHINI translation request failed.");
+  const data = await response.json() as TranslationResponse;
+  const output = data.pipelineResponse?.[0]?.output || [];
+  const translations = texts.map((_, index) => String(output[index]?.target || ""));
+  if (translations.some((value) => !value)) throw new Error("BHASHINI returned an incomplete translation batch.");
+  return translations;
+}
+
+
 async function translateWithOpenAI(texts: string[], targetLanguage: string): Promise<string[]> {
   const language = LANGUAGE_BY_CODE[targetLanguage]?.label || targetLanguage;
   const prompt = [
