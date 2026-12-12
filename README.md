@@ -74,30 +74,37 @@ CampusPulse includes a global language selector with 23 language options: Englis
 
 The language preference is saved in this browser and applies across the app. Page text, headings, navigation, buttons, form labels, placeholders and accessibility labels are translated. User-entered values and uploaded-document analysis content are not run through the page translator; document and rejection reports are requested directly in the selected language.
 
-### Enable translation
+### How language switching works
 
-CampusPulse uses **LibreTranslate**, a free and open-source machine-translation API powered by the Argos Translate engine, as its default interface translator. The server uses a no-key community instance by default, so no private key needs to be committed to GitHub or exposed in browser code.
+CampusPulse has a global language selector with 23 Indian-language options. The browser stores the selected language and applies translations to visible interface text, navigation, buttons, labels, placeholders and accessibility labels. Text entered by a student and AI-generated document/rejection analysis reports are excluded from the page translator.
 
-For a self-hosted or managed LibreTranslate server, configure these values in `.env.local` or Vercel Project → Settings → Environment Variables:
+The translation route uses this provider order:
 
-```env
-LIBRETRANSLATE_URL=https://your-translation-server.example
-LIBRETRANSLATE_API_KEY=your_key_if_required
-```
+1. **LibreTranslate / Argos Translate** — open-source translation engine, queried first. The default public instance is no-key and best-effort. You can point it to your own instance with `LIBRETRANSLATE_URL`; use `LIBRETRANSLATE_API_KEY` only when that instance requires a key.
+2. **BHASHINI** — optional Indic-language provider when `BHASHINI_USER_ID` and `BHASHINI_ULCA_API_KEY` are configured server-side.
+3. **MyMemory** — keyless fallback for language pairs not listed by public Argos instances. It has a documented anonymous daily character quota of 5,000 characters and returns partial results when it cannot translate a segment.
+4. **OpenAI** — optional final fallback when `OPENAI_API_KEY` is configured.
 
-`LIBRETRANSLATE_API_KEY` is optional and is only sent from the server when the selected instance requires it. The default community instance is best-effort and may have rate limits, downtime, or fewer language pairs than the 23 choices in the selector. For a reliable production service, self-host LibreTranslate or use a managed instance.
-
-Fallback order: LibreTranslate → BHASHINI (when credentials are configured) → OpenAI (when `OPENAI_API_KEY` is configured). BHASHINI can provide wider Indic-language coverage. To enable it, register at https://bhashini.gov.in/ and add these server-side values:
+Set server-side environment variables in `.env.local` for local development or Vercel Project → Settings → Environment Variables:
 
 ```env
-BHASHINI_USER_ID=your_ulca_user_id
-BHASHINI_ULCA_API_KEY=your_ulca_api_key
+LIBRETRANSLATE_URL=https://translate.argosopentech.com
+LIBRETRANSLATE_API_KEY=
+
+# Optional BHASHINI coverage:
+BHASHINI_USER_ID=
+BHASHINI_ULCA_API_KEY=
 BHASHINI_PIPELINE_ID=64392f96daac500b55c543cd
+
+# Optional AI fallback / document analysis:
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-4.1
 ```
 
-OpenAI fallback: set `OPENAI_API_KEY` and `OPENAI_MODEL` (also used by document/rejection analysis). Interface translations are sent to the provider and cached in this browser. If the configured services do not support the chosen language pair, the selector shows an error and lets the student retry; it does not claim the page was translated when it was not.
+No key is embedded in client-side JavaScript or committed to GitHub. Do not add private keys to `NEXT_PUBLIC_*` variables. A public free translation instance can be rate-limited, unavailable, or missing models for a language pair. CampusPulse shows a partial/error status in that case and leaves untranslatable text in English instead of claiming the entire page was translated. For dependable production coverage, run a maintained LibreTranslate instance with the language models you need or configure a BHASHINI project.
 
-Choose a language from the globe selector in the top bar. The language preference is saved in this browser. User-entered values and document-analysis content are excluded from the page translator; analysis reports are requested directly in the selected language.
+The app caches successful translations in local browser storage to reduce repeated requests. MyMemory is a third-party translation-memory fallback, not an open-source model; review its current privacy and usage terms before using it at scale.
+
 ## Automatic NSP officer-source monitoring
 
 A GitHub Actions workflow checks the official NSP Officers and Public pages every day at 09:00 India time and updates `public/data/officer-source-status.json` with page availability and the portal's own “Last update” marker.
