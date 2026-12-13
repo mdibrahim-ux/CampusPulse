@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
-  AlertCircle, Bookmark, BookOpenCheck, BriefcaseBusiness, CalendarDays,
+  AlertCircle, Bookmark, TrainFront, BriefcaseBusiness, CalendarDays,
   FileSearch, GraduationCap, House, MoreHorizontal, ShieldCheck, UserRound, X,
   Settings, Compass
 } from 'lucide-react';
@@ -100,7 +100,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="student-app">
       <aside className="student-rail" aria-label="Main navigation">
         <Link href="/dashboard" className="rail-brand" aria-label="CampusPulse home">
-          <span className="rail-brand-mark"><BookOpenCheck size={23} strokeWidth={2.1}/></span>
+          <span className="rail-brand-mark"><TrainFront size={23} strokeWidth={2.1}/></span>
         </Link>
         <nav className="rail-navigation" aria-label="Student workspace">
           {renderRail(navigation.slice(0, 7))}
