@@ -1,4 +1,3 @@
-import { BookOpenCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 type SectionTone = 'blue' | 'teal' | 'coral' | 'amber' | 'magenta' | 'purple';
@@ -7,9 +6,7 @@ export function SectionHeading({
   eyebrow,
   title,
   description,
-  action,
-  tone = 'blue',
-  icon: Icon = BookOpenCheck
+  action
 }: {
   eyebrow: string;
   title: string;
@@ -19,16 +16,13 @@ export function SectionHeading({
   icon?: LucideIcon;
 }) {
   return (
-    <section className={'section-hero tone-' + tone}>
-      <div className="section-hero-copy">
-        <span className="section-hero-kicker">{eyebrow}</span>
+    <header className="page-heading">
+      <div className="page-heading-copy">
+        <span className="page-eyebrow">{eyebrow}</span>
         <h1>{title}</h1>
         {description && <p>{description}</p>}
-        {action && <div className="section-hero-action">{action}</div>}
       </div>
-      <div className="section-hero-visual" aria-hidden="true">
-        <span className="section-hero-mark"><Icon size={31} strokeWidth={1.9} /></span>
-      </div>
-    </section>
+      {action && <div className="page-heading-action">{action}</div>}
+    </header>
   );
 }
