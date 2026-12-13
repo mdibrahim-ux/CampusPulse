@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight, ArrowUpRight, Bookmark, CalendarDays, CalendarClock,
+  ArrowRight, ArrowUpRight, Bookmark, CalendarClock,
   CheckCircle2, FileSearch, GraduationCap, Landmark, ShieldCheck,
-  UserRound, BriefcaseBusiness, AlertCircle
+  UserRound, AlertCircle
 } from 'lucide-react';
 import { scholarshipSchemes } from '@/lib/scholarships';
 import { getProfile, getReminders, getTracker } from '@/lib/storage';
@@ -19,10 +19,6 @@ type ScheduleItem = {
   kind: 'Personal reminder' | 'Scheme deadline';
   href: string;
 };
-
-function dayLabel(date: string) {
-  return new Date(date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-}
 
 export default function DashboardPage() {
   const [profile, setProfile] = useState<StudentProfile>(blankProfile);

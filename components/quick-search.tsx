@@ -67,7 +67,6 @@ export function QuickSearch() {
         }}
         placeholder="Search scholarships or quick actions"
         aria-label="Search scholarships and student help"
-        aria-expanded={open}
         aria-controls="quick-search-results"
       />
       {query && <button type="button" className="quick-search-clear" onClick={() => setQuery('')} aria-label="Clear search"><X size={14}/></button>}
