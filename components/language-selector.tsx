@@ -10,7 +10,7 @@ export function LanguageSelector() {
   const label = status === 'translating'
     ? 'Translating ' + progress + '%'
     : status === 'error'
-      ? 'Translation unavailable'
+      ? (message.includes('API key is missing') ? 'Setup needed' : 'Translation unavailable')
       : status === 'partial'
         ? 'Partially translated'
         : status === 'ready'

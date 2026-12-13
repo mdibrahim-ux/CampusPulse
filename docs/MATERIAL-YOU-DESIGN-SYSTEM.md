@@ -64,3 +64,19 @@ Surface tone and containment establish hierarchy first. Shadows are low-contrast
 - Android 18 Beta 1 release notes: https://developer.android.com/about/versions/18/release-notes
 
 Android 18 Beta 1 is an evolving platform release. Unannounced Android system visual features are not treated as established guidance.
+
+## Public landing page — hero and storytelling direction
+
+The home page now uses a deliberate editorial split hero rather than a centered headline over a generic gradient:
+- Left column: one clear value proposition, short explanation, a primary directory action and a secondary eligibility action.
+- Right column: an illustrated product-preview composition built from real CampusPulse interface concepts. This makes the service tangible without using stock photography or pretending that sample metrics are live data.
+- Supporting section: a four-card bento grid gives equal visual weight to the four actual user journeys; the cards link to existing routes.
+- Process section: a clear three-step horizontal journey on desktop, stacked on smaller screens.
+- Service section: an editorial text-and-support-board split, followed by one strong closing action.
+
+Research references used:
+- HeroGrids' hero pattern library was reviewed for split-screen and product-preview hero compositions.
+- Hero-section UX guidance was used to keep one primary message, visible actions, and a layout that reflows deliberately on mobile.
+- Curated section-design galleries were used as secondary reference for product-preview floating cards and bento-style feature blocks.
+
+The implementation uses bold, solid cobalt, yellow, coral, mint and deep-indigo color fields. Color is reserved for the hero, feature cards and important actions; reading sections retain calmer neutral surfaces. The preview illustration is decorative and contains no fabricated live statistics or eligibility claims.

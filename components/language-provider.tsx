@@ -13,14 +13,44 @@ type LanguageContextValue = {
   retryTranslation: () => void;
 };
 
+type AttributeSource = { source: string; applied?: string };
+type TranslationTarget = {
+  source: string;
+  apply: (value: string) => void;
+};
+
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 const STORAGE_KEY = 'campuspulse.language.v2';
-const CACHE_KEY = 'campuspulse.translation-cache.v2';
-const EXCLUDED_TEXT = 'input, textarea, script, style, noscript, code, pre, svg, [data-no-translate], [data-user-content], .analysis-body, .office-contact-links, .user-mini, .profile-pill, .user-note, .user-entered';
-const EXCLUDED_ATTRIBUTES = 'script, style, noscript, code, pre, svg, [data-no-translate], [data-user-content], .analysis-body, .user-mini, .profile-pill, .user-note';
+const CACHE_KEY = 'campuspulse.translation-cache.v3';
+const EXCLUDED_TEXT = [
+  'input', 'textarea', 'script', 'style', 'noscript', 'code', 'pre', 'svg',
+  '[data-no-translate]', '[data-user-content]', '[aria-hidden="true"]',
+  '.analysis-body', '.office-contact-links', '.user-mini', '.profile-pill',
+  '.user-note', '.user-entered'
+].join(', ');
+const EXCLUDED_ATTRIBUTES = [
+  'script', 'style', 'noscript', 'code', 'pre', 'svg',
+  '[data-no-translate]', '[data-user-content]', '[aria-hidden="true"]',
+  '.analysis-body', '.user-mini', '.profile-pill', '.user-note'
+].join(', ');
+const BATCH_SIZE = 8;
+const MAX_CONCURRENT_BATCHES = 2;
 
-type AttributeSource = { source: string; applied?: string };
-type TranslationTarget = { source: string; apply: (value: string) => void };
+function hasLetters(value: string) {
+  return /[\p{L}]/u.test(value);
+}
+
+function loadTranslationCache(): Record<string, string> {
+  try {
+    const raw = window.localStorage.getItem(CACHE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return parsed as Record<string, string>;
+  } catch {
+    return {};
+  }
+}
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState('en');
@@ -28,6 +58,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState('Choose a language');
   const [refreshKey, setRefreshKey] = useState(0);
+
   const textSources = useRef(new Map<Text, string>());
   const textApplied = useRef(new WeakMap<Text, string>());
   const attrSources = useRef(new Map<Element, Map<string, AttributeSource>>());
@@ -36,7 +67,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = useCallback((code: string) => {
     if (!LANGUAGE_BY_CODE[code]) return;
-    try { window.localStorage.setItem(STORAGE_KEY, code); } catch {}
+    try {
+      window.localStorage.setItem(STORAGE_KEY, code);
+    } catch {
+      // Language selection remains usable when storage is disabled.
+    }
     setLanguageState(code);
   }, []);
 
@@ -51,14 +86,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved && LANGUAGE_BY_CODE[saved]) setLanguageState(saved);
-      const storedCache = window.localStorage.getItem(CACHE_KEY);
-      if (storedCache) {
-        const parsed = JSON.parse(storedCache);
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) cache.current = parsed;
-      }
     } catch {
-      cache.current = {};
+      // Use English when browser storage is unavailable.
     }
+    cache.current = loadTranslationCache();
   }, []);
 
   useEffect(() => {
@@ -69,6 +100,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const runId = ++activeRun.current;
+    const controller = new AbortController();
     let observer: MutationObserver | null = null;
     let timer: ReturnType<typeof setTimeout> | null = null;
     let working = false;
@@ -81,12 +113,15 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
           textSources.current.delete(node);
           continue;
         }
+
         const applied = textApplied.current.get(node);
-        if (applied && node.nodeValue === applied) {
+        const current = node.nodeValue || '';
+        if (applied && current === applied) {
           node.nodeValue = source;
           textApplied.current.delete(node);
-        } else if (!applied && node.nodeValue !== source) {
-          textSources.current.set(node, node.nodeValue || '');
+        } else if (applied && current !== applied) {
+          textSources.current.set(node, current);
+          textApplied.current.delete(node);
         }
       }
 
@@ -96,8 +131,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
           continue;
         }
         for (const [name, item] of attrs.entries()) {
-          if (item.applied && element.getAttribute(name) === item.applied) {
+          const current = element.getAttribute(name);
+          if (item.applied && current === item.applied) {
             element.setAttribute(name, item.source);
+            item.applied = undefined;
+          } else if (item.applied && current !== item.applied && current !== null) {
+            item.source = current;
             item.applied = undefined;
           }
         }
@@ -120,7 +159,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         const previousApplied = textApplied.current.get(node);
         let source = textSources.current.get(node);
 
-        if (!source) {
+        if (source === undefined) {
           source = current;
           textSources.current.set(node, source);
         } else if (previousApplied && current !== previousApplied) {
@@ -133,18 +172,24 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         }
 
         if (previousApplied && current === previousApplied) continue;
-        if (current.trim() !== source.trim()) continue;
+
+        const trimmed = source.trim();
+        if (!trimmed || !hasLetters(trimmed)) continue;
+        const leading = source.slice(0, source.indexOf(trimmed));
+        const trailing = source.slice(source.lastIndexOf(trimmed) + trimmed.length);
 
         targets.push({
-          source,
+          source: trimmed,
           apply: (translated) => {
-            if (node.isConnected) {
-              node.nodeValue = translated;
-              textApplied.current.set(node, translated);
+            if (node.isConnected && node.nodeValue === source) {
+              const nextValue = leading + translated + trailing;
+              node.nodeValue = nextValue;
+              textApplied.current.set(node, nextValue);
             }
           }
         });
       }
+
       return targets;
     };
 
@@ -157,7 +202,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
         ['placeholder', 'aria-label', 'title'].forEach((name) => {
           const current = element.getAttribute(name);
-          if (!current || !current.trim()) return;
+          if (!current || !current.trim() || !hasLetters(current)) return;
 
           let values = attrSources.current.get(element);
           if (!values) {
@@ -179,9 +224,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
           if (item.applied && current === item.applied) return;
 
           targets.push({
-            source: item.source,
+            source: item.source.trim(),
             apply: (translated) => {
-              if (element.isConnected) {
+              if (element.isConnected && element.getAttribute(name) === item!.source) {
                 element.setAttribute(name, translated);
                 item!.applied = translated;
               }
@@ -189,18 +234,19 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
           });
         });
       });
+
       return targets;
     };
 
     const saveCache = () => {
       try {
         const keys = Object.keys(cache.current);
-        if (keys.length > 2400) {
-          for (const key of keys.slice(0, keys.length - 2000)) delete cache.current[key];
+        if (keys.length > 3000) {
+          for (const key of keys.slice(0, keys.length - 2400)) delete cache.current[key];
         }
         window.localStorage.setItem(CACHE_KEY, JSON.stringify(cache.current));
       } catch {
-        // Translation must keep working when browser storage is unavailable.
+        // A cache write must never interrupt visible translation.
       }
     };
 
@@ -241,18 +287,27 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         });
 
         const entries = Array.from(unique.entries());
-        let translatedCount = 0;
-        let partial = false;
-
         if (entries.length === 0) {
-          setProgress(100);
-          setStatus('ready');
-          setMessage('Language is up to date');
-        } else {
-          for (let index = 0; index < entries.length; index += 12) {
-            if (disposed || runId !== activeRun.current) return;
+          if (runId === activeRun.current) {
+            setProgress(100);
+            setStatus('ready');
+            setMessage('This page is up to date.');
+          }
+          return;
+        }
 
-            const batch = entries.slice(index, index + 12);
+        let cursor = 0;
+        let completed = 0;
+        let partial = false;
+        let providerName = 'IndicTrans2';
+
+        const worker = async () => {
+          while (cursor < entries.length) {
+            if (disposed || runId !== activeRun.current || controller.signal.aborted) return;
+
+            const start = cursor;
+            cursor += BATCH_SIZE;
+            const batch = entries.slice(start, start + BATCH_SIZE);
             const response = await fetch('/api/translate', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -260,51 +315,59 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
                 targetLanguage: language,
                 texts: batch.map(([source]) => source)
               }),
-              cache: 'no-store'
+              cache: 'no-store',
+              signal: controller.signal
             });
 
             const result = await response.json().catch(() => ({}));
+            if (disposed || runId !== activeRun.current || controller.signal.aborted) return;
             if (!response.ok) {
-              throw new Error(result.error || 'The translation service did not return a translation.');
+              throw new Error(result.error || 'The translation service could not complete this request.');
             }
 
             const values: string[] = Array.isArray(result.translations) ? result.translations : [];
             if (values.length !== batch.length) {
               throw new Error('The translation service returned an incomplete batch.');
             }
+            if (typeof result.provider === 'string') providerName = result.provider;
 
             batch.forEach(([source, group], batchIndex) => {
-              const translated = String(values[batchIndex] || '');
-              if (!translated.trim() || translated.trim() === source.trim()) {
+              const translated = String(values[batchIndex] || '').trim();
+              if (!translated || translated === source.trim()) {
                 partial = true;
                 return;
               }
               cache.current[language + '|' + source] = translated;
               group.forEach((target) => target.apply(translated));
-              translatedCount += group.length;
             });
 
-            if (result.partial) partial = true;
-            setProgress(Math.round(Math.min(100, ((index + batch.length) / entries.length) * 100)));
+            completed += batch.length;
+            setProgress(Math.round(Math.min(100, (completed / entries.length) * 100)));
             saveCache();
           }
+        };
 
-          if (runId === activeRun.current) {
-            setStatus(partial ? 'partial' : 'ready');
-            setMessage(partial
-              ? 'Some text stayed in English because the selected language pair is not fully available.'
-              : 'Interface translated');
-            setProgress(100);
-          }
+        const workers = Array.from(
+          { length: Math.min(MAX_CONCURRENT_BATCHES, Math.ceil(entries.length / BATCH_SIZE)) },
+          () => worker()
+        );
+        await Promise.all(workers);
+
+        if (runId === activeRun.current && !disposed) {
+          setProgress(100);
+          setStatus(partial ? 'partial' : 'ready');
+          setMessage(partial
+            ? 'Some text could not be translated. Retry when the service is available.'
+            : 'Interface translated with ' + providerName + '.');
         }
       } catch (error) {
-        if (runId === activeRun.current) {
+        if (runId === activeRun.current && !disposed && !controller.signal.aborted) {
           setStatus('error');
           setMessage(error instanceof Error ? error.message : 'Translation failed. Please retry.');
         }
       } finally {
         working = false;
-        if (rerunRequested && !disposed && runId === activeRun.current) {
+        if (rerunRequested && !disposed && runId === activeRun.current && !controller.signal.aborted) {
           rerunRequested = false;
           scheduleScan(180);
         }
@@ -316,7 +379,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       timer = setTimeout(() => void scanAndTranslate(), delay);
     };
 
-    if (language !== 'en') {
+    if (language === 'en') {
+      restoreOriginals();
+      setProgress(100);
+      setStatus('ready');
+      setMessage('English interface');
+    } else {
       restoreOriginals();
       observer = new MutationObserver(() => scheduleScan(220));
       observer.observe(document.body, {
@@ -327,16 +395,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         attributeFilter: ['placeholder', 'aria-label', 'title']
       });
       void scanAndTranslate();
-    } else {
-      restoreOriginals();
-      setProgress(100);
-      setStatus('ready');
-      setMessage('English interface');
     }
 
     return () => {
       disposed = true;
       activeRun.current++;
+      controller.abort();
       if (timer) clearTimeout(timer);
       observer?.disconnect();
     };
