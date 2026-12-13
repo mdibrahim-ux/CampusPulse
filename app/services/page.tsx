@@ -32,6 +32,8 @@ export default function StudentServicesPage() {
         eyebrow="STUDENT SERVICES"
         title="Useful student services."
         description="A simple directory for transport, academic records, finance and free learning tools."
+        variant="stations"
+        tone="teal"
       />
       <section className="services-toolbar">
         <label className="services-search"><Search size={16}/><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search student services" aria-label="Search student services"/></label>
