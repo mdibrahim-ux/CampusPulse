@@ -126,7 +126,7 @@ function HeroVisual({ variant }: { variant: HeroVariant }) {
   return (
     <div className="page-hero-visual hero-visual-helpdesk" aria-hidden="true">
       <span className="hero-visual-kicker">STUDENT HELP DESK</span>
-      <div className="helpdesk-bubble"><span>“</span><b>What does this<br/>portal remark mean?</b><small>LET'S BREAK IT DOWN.</small></div>
+      <div className="helpdesk-bubble"><span>“</span><b>What does this<br/>portal remark mean?</b><small>LET&apos;S BREAK IT DOWN.</small></div>
       <div className="helpdesk-sticker"><CircleHelp size={21}/><span>ASK / CLARIFY / ACT</span></div>
       <span className="hero-visual-stamp">08 / TURN A REMARK INTO A PLAN</span>
     </div>
