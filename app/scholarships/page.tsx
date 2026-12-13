@@ -43,6 +43,8 @@ export default function ScholarshipsPage() {
         title="Find scholarships."
         description="Search the current collection or check your eligibility to narrow it down."
         action={<Link href="/eligibility-checker" className="button button-primary">Check eligibility <ArrowUpRight size={15}/></Link>}
+        variant="route"
+        tone="blue"
       />
       <section className="directory-toolbar">
         <label className="directory-search">
