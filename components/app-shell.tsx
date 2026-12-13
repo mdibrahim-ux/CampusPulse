@@ -31,7 +31,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
-  const current = navigation.find((item) => isActive(pathname, item.href));
   const activeInMore = navigation.slice(5).some((item) => isActive(pathname, item.href));
   const initials = profile?.name?.trim()
     ? profile.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
