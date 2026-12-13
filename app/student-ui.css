@@ -2862,3 +2862,10 @@ input[type=checkbox] { accent-color: #829E43; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+@media (min-width:641px) and (max-width:900px) {
+  .rail-navigation, .rail-bottom { gap: 5px; }
+  .rail-nav-item { width: 39px; height: 39px; border-radius: 13px; }
+  .rail-brand { width: 42px; height: 42px; flex-basis: 42px; }
+  .student-rail { gap: 13px; padding-block: 10px; }
+}
