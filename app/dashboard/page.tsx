@@ -99,9 +99,33 @@ export default function DashboardPage() {
     <div className="dashboard-page">
       <header className="dashboard-titlebar">
         <div className="dashboard-title-copy">
-          <span className="dashboard-date">{today || 'STUDENT SUPPORT / OVERVIEW'}</span>
-          <h1>Managing Your Student <span className="heading-spark"><Sparkles size={22}/></span><br/>Support &amp; Applications</h1>
-          <p>Scholarships, documents and deadlines — organized in one place.</p>
+          <span className="dashboard-date">{today || 'STUDENT SUPPORT / OVERVIEW'} · CAMPUSPULSE TRANSIT</span>
+          <h1>Your next opportunity<br/>is <span className="title-highlight">closer than you think.</span></h1>
+          <p>One clear route through scholarships, documents and student services.</p>
+        </div>
+        <div className="dashboard-title-visual" aria-hidden="true">
+          <span className="title-visual-sign">NEXT STOP <b>YOUR FUTURE</b></span>
+          <svg viewBox="0 0 460 190" fill="none" role="presentation">
+            <path d="M18 152H442" stroke="#17243D" strokeWidth="5" strokeLinecap="round"/>
+            <path d="M18 162H442" stroke="#17243D" strokeWidth="2" strokeDasharray="4 9" strokeLinecap="round"/>
+            <rect x="55" y="47" width="333" height="103" rx="24" fill="#F4C84A" stroke="#17243D" strokeWidth="5"/>
+            <path d="M75 47V35C75 25 83 17 93 17H352C362 17 370 25 370 35V47" fill="#E85A43" stroke="#17243D" strokeWidth="5"/>
+            <rect x="78" y="64" width="68" height="49" rx="9" fill="#E8EBDD" stroke="#17243D" strokeWidth="4"/>
+            <rect x="155" y="64" width="68" height="49" rx="9" fill="#E8EBDD" stroke="#17243D" strokeWidth="4"/>
+            <rect x="232" y="64" width="68" height="49" rx="9" fill="#E8EBDD" stroke="#17243D" strokeWidth="4"/>
+            <rect x="309" y="64" width="55" height="49" rx="9" fill="#5279BA" stroke="#17243D" strokeWidth="4"/>
+            <circle cx="110" cy="84" r="10" fill="#E85A43"/>
+            <path d="M91 105C91 93 99 88 110 88C121 88 129 94 129 105" fill="#E85A43"/>
+            <circle cx="188" cy="82" r="10" fill="#E85A43"/>
+            <path d="M168 105C168 93 177 88 188 88C199 88 208 94 208 105" fill="#E85A43"/>
+            <rect x="244" y="123" width="119" height="12" rx="6" fill="#17243D"/>
+            <circle cx="112" cy="153" r="15" fill="#17243D" stroke="#E8EBDD" strokeWidth="5"/>
+            <circle cx="333" cy="153" r="15" fill="#17243D" stroke="#E8EBDD" strokeWidth="5"/>
+            <path d="M407 49L423 32L439 49M423 32V84" stroke="#17243D" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle cx="423" cy="96" r="6" fill="#E85A43" stroke="#17243D" strokeWidth="3"/>
+          </svg>
+          <span className="title-visual-route"><TrainFront size={14}/> STUDENT SUPPORT LINE <b>01 — 04</b></span>
+          <i className="title-visual-halftone"/>
         </div>
         <div className="dashboard-title-actions">
           <Link href="/profile" className="dashboard-settings" aria-label="Edit your profile"><UserRound size={18}/></Link>
