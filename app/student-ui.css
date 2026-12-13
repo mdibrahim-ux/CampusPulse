@@ -1852,3 +1852,96 @@ input[type=checkbox] { accent-color: #D8F34B; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+@media (min-width: 641px) {
+  .mobile-more-scrim {
+    position: fixed;
+    z-index: 140;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgba(0, 12, 21, .42);
+    backdrop-filter: blur(3px);
+    cursor: default;
+  }
+  .mobile-more-panel {
+    position: fixed;
+    z-index: 150;
+    top: 67px;
+    right: clamp(18px, 4vw, 62px);
+    width: 286px;
+    max-height: min(70vh, 560px);
+    padding: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+    overflow-y: auto;
+    border: 1px solid rgba(139,210,222,.2);
+    border-radius: 17px;
+    background: #082B3B;
+    color: #E6F4F7;
+    box-shadow: var(--shadow-pop);
+    animation: quick-in .15s ease both;
+  }
+  .mobile-more-head {
+    margin-bottom: 4px;
+    padding: 2px 2px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid rgba(139,210,222,.16);
+  }
+  .mobile-more-head > div { display: grid; gap: 3px; }
+  .mobile-more-head b { color: #E9F6F8; font-size: 12px; }
+  .mobile-more-head small { color: #82AAB5; font-size: 8px; }
+  .mobile-more-head button {
+    width: 29px;
+    height: 29px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(139,210,222,.16);
+    border-radius: 50%;
+    background: rgba(127,195,207,.12);
+    color: #D4E9ED;
+    cursor: pointer;
+  }
+  .mobile-more-panel .mobile-nav-item {
+    width: 100%;
+    min-height: 43px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: #A7C4CC;
+    font-size: 9px;
+    font-weight: 700;
+    text-align: left;
+  }
+  .mobile-more-panel .mobile-nav-item:hover { background: rgba(130,207,221,.09); color: #F0FAFC; }
+  .mobile-more-panel .mobile-nav-item.active {
+    border-color: rgba(216,243,75,.24);
+    background: rgba(216,243,75,.1);
+    color: #E7F69A;
+  }
+  .mobile-more-panel .mobile-nav-item .rail-icon {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: rgba(137,202,214,.1);
+    color: #D8F34B;
+  }
+  .mobile-more-language { padding-top: 8px; border-top: 1px solid rgba(139,210,222,.14); }
+}
