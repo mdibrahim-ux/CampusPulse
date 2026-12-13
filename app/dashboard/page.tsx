@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight, ArrowUpRight, Bookmark, CalendarClock, CheckCircle2,
+  ArrowRight, ArrowUpRight, Bookmark, CalendarClock,
   FileSearch, GraduationCap, Landmark, ShieldCheck, UserRound,
   AlertCircle, BookOpenCheck, BriefcaseBusiness, Globe2, Sparkles
 } from 'lucide-react';
@@ -56,7 +56,6 @@ export default function DashboardPage() {
     };
   }, []);
 
-  const firstName = profile.name.trim().split(/\s+/)[0] || 'there';
   const upcoming: ScheduleItem[] = useMemo(() => {
     const todayKey = new Date();
     todayKey.setHours(0, 0, 0, 0);
