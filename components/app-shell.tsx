@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
   AlertCircle, Bookmark, BookOpenCheck, BriefcaseBusiness, CalendarDays,
-  FileSearch, GraduationCap, House, MoreHorizontal, ShieldCheck, UserRound, X
+  FileSearch, GraduationCap, House, MoreHorizontal, ShieldCheck, UserRound, X,
+  Settings, Compass
 } from 'lucide-react';
 import { getProfile } from '@/lib/storage';
 import type { StudentProfile } from '@/lib/types';
@@ -17,10 +18,12 @@ const navigation = [
   { href: '/scholarships', label: 'Scholarships', icon: GraduationCap },
   { href: '/eligibility-checker', label: 'Eligibility', icon: ShieldCheck },
   { href: '/document-review', label: 'Documents', icon: FileSearch },
-  { href: '/tracker', label: 'Saved', icon: Bookmark },
+  { href: '/tracker', label: 'My applications', icon: Bookmark },
   { href: '/planner', label: 'Planner', icon: CalendarDays },
-  { href: '/services', label: 'Services', icon: BriefcaseBusiness },
-  { href: '/rejection-analyzer', label: 'Application help', icon: AlertCircle }
+  { href: '/services', label: 'Student services', icon: BriefcaseBusiness },
+  { href: '/rejection-analyzer', label: 'Application help', icon: AlertCircle },
+  { href: '/opportunities', label: 'Opportunities', icon: Compass },
+  { href: '/sources', label: 'Official sources', icon: BookOpenCheck }
 ];
 
 function isActive(path: string, href: string) {
@@ -31,7 +34,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
-  const activeInMore = navigation.slice(5).some((item) => isActive(pathname, item.href));
   const initials = profile?.name?.trim()
     ? profile.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
     : '';
@@ -47,9 +49,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  useEffect(() => {
-    setMoreOpen(false);
-  }, [pathname]);
+  useEffect(() => setMoreOpen(false), [pathname]);
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -65,52 +65,65 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [moreOpen]);
 
-  const renderNav = (items: typeof navigation, mode: 'mobile' | 'desktop') => items.map((item) => {
+  const renderRail = (items: typeof navigation) => items.map((item) => {
     const Icon = item.icon;
     const active = isActive(pathname, item.href);
     return (
       <Link
         key={item.href}
         href={item.href}
-        className={mode === 'mobile'
-          ? 'mobile-nav-item' + (active ? ' active' : '')
-          : 'topbar-nav-item' + (active ? ' active' : '')}
+        className={'rail-nav-item' + (active ? ' active' : '')}
         aria-current={active ? 'page' : undefined}
+        aria-label={item.label}
         title={item.label}
-        onClick={() => setMoreOpen(false)}
       >
-        {mode === 'mobile'
-          ? <><span className="rail-icon"><Icon size={19} strokeWidth={1.9}/></span><span>{item.label}</span></>
-          : <><Icon size={16} strokeWidth={1.9}/><span>{item.label}</span></>}
+        <Icon size={19} strokeWidth={1.85}/>
       </Link>
     );
   });
 
+  const renderMobile = (items: typeof navigation) => items.map((item) => {
+    const Icon = item.icon;
+    const active = isActive(pathname, item.href);
+    return (
+      <Link key={item.href} href={item.href} className={'mobile-nav-item' + (active ? ' active' : '')} aria-current={active ? 'page' : undefined} onClick={() => setMoreOpen(false)}>
+        <span className="rail-icon"><Icon size={19} strokeWidth={1.9}/></span>
+        <span>{item.label}</span>
+      </Link>
+    );
+  });
+
+  const page = navigation.find((item) => isActive(pathname, item.href));
+  const pageLabel = page?.label || (pathname === '/profile' ? 'My profile' : 'Student workspace');
+
   return (
     <div className="student-app">
+      <aside className="student-rail" aria-label="Main navigation">
+        <Link href="/dashboard" className="rail-brand" aria-label="CampusPulse home">
+          <span className="rail-brand-mark"><BookOpenCheck size={23} strokeWidth={2.1}/></span>
+        </Link>
+        <nav className="rail-navigation" aria-label="Student workspace">
+          {renderRail(navigation.slice(0, 7))}
+        </nav>
+        <div className="rail-divider"/>
+        <div className="rail-bottom">
+          {renderRail(navigation.slice(7))}
+          <Link href="/profile" className={'rail-nav-item rail-profile' + (pathname === '/profile' ? ' active' : '')} title="My profile" aria-label="My profile">
+            {initials ? <span className="rail-initials">{initials}</span> : <UserRound size={19}/>}
+          </Link>
+        </div>
+      </aside>
+
       <div className="student-workspace">
         <header className="student-topbar">
-          <Link href="/dashboard" className="topbar-brand" aria-label="CampusPulse overview">
-            <span className="topbar-brand-mark"><BookOpenCheck size={20} strokeWidth={2.1}/></span>
-            <span className="topbar-brand-copy"><b>CampusPulse</b><small>STUDENT SUPPORT</small></span>
-          </Link>
-
-          <nav className="topbar-navigation" aria-label="Main navigation">
-            {renderNav(navigation.slice(0, 5), 'desktop')}
-          </nav>
-
+          <div className="topbar-page">
+            <span>CAMPUSPULSE / STUDENT WORKSPACE</span>
+            <b>{pageLabel}</b>
+          </div>
           <div className="topbar-tools">
             <QuickSearch />
             <LanguageSelector />
-            <button
-              type="button"
-              className={'topbar-more-button' + ((moreOpen || activeInMore) ? ' active' : '')}
-              onClick={() => setMoreOpen(true)}
-              aria-label="Open more pages"
-              aria-expanded={moreOpen}
-            >
-              <MoreHorizontal size={19}/>
-            </button>
+            <Link href="/profile" className="topbar-settings" aria-label="Profile and settings"><Settings size={17}/></Link>
             <Link href="/profile" className="topbar-avatar" aria-label="Open your profile">
               {initials || <UserRound size={17}/>}
             </Link>
@@ -123,7 +136,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <nav className="student-mobile-nav" aria-label="Primary navigation">
-        {renderNav(navigation.slice(0, 4), 'mobile')}
+        {renderMobile(navigation.slice(0, 4))}
         <button type="button" className={'mobile-nav-item' + (moreOpen ? ' active' : '')} onClick={() => setMoreOpen(true)} aria-expanded={moreOpen}>
           <span className="rail-icon"><MoreHorizontal size={20}/></span><span>More</span>
         </button>
@@ -134,10 +147,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button className="mobile-more-scrim" type="button" aria-label="Close navigation" onClick={() => setMoreOpen(false)}/>
           <section className="mobile-more-panel" role="dialog" aria-modal="true" aria-label="More CampusPulse pages">
             <div className="mobile-more-head">
-              <div><b>More from CampusPulse</b><small>Choose what you need next.</small></div>
+              <div><b>More from CampusPulse</b><small>Choose a student service.</small></div>
               <button type="button" onClick={() => setMoreOpen(false)} aria-label="Close"><X size={19}/></button>
             </div>
-            {renderNav(navigation.slice(4), 'mobile')}
+            {renderMobile(navigation.slice(4))}
             <Link href="/profile" className="mobile-nav-item" onClick={() => setMoreOpen(false)}>
               <span className="rail-icon"><UserRound size={19}/></span><span>My profile</span>
             </Link>
