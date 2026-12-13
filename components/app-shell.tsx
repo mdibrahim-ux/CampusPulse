@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
-  AlertCircle, Bookmark, TrainFront, BriefcaseBusiness, CalendarDays,
+  AlertCircle, Bookmark, TrainFront, BookOpenCheck, BriefcaseBusiness, CalendarDays,
   FileSearch, GraduationCap, House, MoreHorizontal, ShieldCheck, UserRound, X,
   Settings, Compass
 } from 'lucide-react';
