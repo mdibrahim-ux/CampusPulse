@@ -71,6 +71,7 @@ export default function DashboardPage() {
   }, [reminders]);
 
   const profileCompleted = [profile.name, profile.institution, profile.degree, profile.branch, profile.year, profile.state, profile.city].filter(Boolean).length;
+  const profileProgress = Math.round((profileCompleted / 7) * 100);
   const firstPriority = profileCompleted < 4
     ? { title: 'Add your study details', detail: 'A few basics make your workspace more useful.', href: '/profile', icon: UserRound }
     : { title: 'Check your scholarship eligibility', detail: 'Compare your details with the scheme conditions.', href: '/eligibility-checker', icon: ShieldCheck };
@@ -144,6 +145,15 @@ export default function DashboardPage() {
           <strong>{String(saved.length).padStart(2, '0')}</strong>
           <span className="stat-description">Schemes you have saved for later</span>
           <span className="stat-link">Open saved list <ArrowUpRight size={14}/></span>
+        </Link>
+        <Link href="/profile" className="dashboard-stat stat-cyan">
+          <span className="stat-topline"><span>PROFILE SETUP</span><span className="stat-icon"><UserRound size={17}/></span></span>
+          <strong>{profileCompleted}<small>/7</small></strong>
+          <span className="stat-progress-track" role="progressbar" aria-label="Profile completion" aria-valuemin={0} aria-valuemax={7} aria-valuenow={profileCompleted}>
+            <i style={{ width: profileProgress + '%' }} />
+          </span>
+          <span className="stat-description">Core study and contact details added</span>
+          <span className="stat-link">Complete your profile <ArrowUpRight size={14}/></span>
         </Link>
       </div>
 
