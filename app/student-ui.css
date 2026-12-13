@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
   color-scheme: light;
@@ -3718,4 +3718,11 @@ input[type=checkbox] { accent-color: #E85A43; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Display type tuned for editorial station signage */
+.dashboard-titlebar h1, .page-hero h1, .dashboard-spotlight h2,
+.statistics-title h2, .dashboard-upcoming h2, .scheme-detail-copy h1,
+.scheme-detail-section h2, .checker-workspace-header h2, .profile-banner-copy h3 {
+  font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
 }
