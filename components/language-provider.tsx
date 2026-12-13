@@ -399,7 +399,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       disposed = true;
-      activeRun.current++;
       controller.abort();
       if (timer) clearTimeout(timer);
       observer?.disconnect();

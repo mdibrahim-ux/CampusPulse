@@ -4,8 +4,8 @@ import {AppShell} from '@/components/app-shell';
 import {LanguageProvider} from '@/components/language-provider';
 
 export const metadata:Metadata={
-  title:'CampusPulse — student support, made clear',
-  description:'Find scholarship support, understand documents and discover practical services for students in India.',
+  title:'CampusPulse | Scholarships and student support, made clear',
+  description:'Explore scholarships, check eligibility, prepare documents and discover practical student services across India with CampusPulse.',
 };
 
 export const viewport:Viewport={

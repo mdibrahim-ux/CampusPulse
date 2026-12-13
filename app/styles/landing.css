@@ -787,7 +787,7 @@
   border-radius: 50%;
   box-shadow: 0 0 0 28px rgba(23,24,61,.035), 0 0 0 72px rgba(23,24,61,.025);
 }
-.landing-final-cta > div:first-of-type > span {
+.landing-final-cta > div:nth-of-type(2) > span {
   color: #652F37;
   font-size: 8px;
   font-weight: 900;
