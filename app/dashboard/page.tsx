@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight, ArrowUpRight, Bookmark, CalendarClock,
-  FileSearch, GraduationCap, Landmark, ShieldCheck, UserRound,
-  AlertCircle, BookOpenCheck, BriefcaseBusiness, Globe2, Sparkles
+  FileSearch, GraduationCap, Landmark, ShieldCheck, UserRound, TrainFront,
+  AlertCircle, BookOpenCheck, BriefcaseBusiness, Globe2
 } from 'lucide-react';
 import { scholarshipSchemes } from '@/lib/scholarships';
 import { getProfile, getReminders, getTracker } from '@/lib/storage';
