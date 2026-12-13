@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { ArrowDownRight, ArrowUpRight, Check, CircleHelp, FileCheck2, GraduationCap, MapPin, ShieldCheck, Ticket, TrainFront } from 'lucide-react';
+import { ArrowUpRight, Check, CircleHelp, FileCheck2, GraduationCap, MapPin, ShieldCheck, Ticket } from 'lucide-react';
 
 type SectionTone = 'blue' | 'teal' | 'coral' | 'amber' | 'magenta' | 'purple';
 type HeroVariant = 'route' | 'journey' | 'ticket' | 'stations' | 'timetable' | 'board' | 'profile' | 'helpdesk';
