@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Roboto_Flex } from 'next/font/google';
 import './globals.css';
 import { AppShell } from '@/components/app-shell';
-import { LanguageProvider } from '@/components/language-provider';
 import { ToastProvider } from '@/components/ui/toast';
 
 const robotoFlex = Roboto_Flex({
@@ -31,11 +30,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-theme="light" className={`${robotoFlex.variable} ${inter.variable}`}>
       <body>
-        <LanguageProvider>
-          <ToastProvider>
-            <AppShell>{children}</AppShell>
-          </ToastProvider>
-        </LanguageProvider>
+        <ToastProvider>
+          <AppShell>{children}</AppShell>
+        </ToastProvider>
       </body>
     </html>
   );

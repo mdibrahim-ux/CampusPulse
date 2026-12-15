@@ -25,7 +25,6 @@ import {
 import { getProfile, getReminders, getTracker } from '@/lib/storage';
 import { scholarshipSchemes } from '@/lib/scholarships';
 import type { Reminder, StudentProfile, TrackerItem } from '@/lib/types';
-import { LanguageSelector } from '@/components/language-selector';
 import { QuickSearch } from '@/components/quick-search';
 
 const navigation = [
@@ -333,7 +332,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="cp-topbar-tools">
             <QuickSearch />
-            <LanguageSelector />
 
             <div className="cp-popover-wrap" ref={notifRef}>
               <button
