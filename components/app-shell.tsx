@@ -548,9 +548,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </section>
 
-            <div className="cp-mobile-language">
-              <LanguageSelector />
-            </div>
           </section>
         </>
       )}
