@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAnalysis } from '@/lib/openai-response';
-import { LANGUAGE_BY_CODE } from '@/lib/languages';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -12,8 +11,7 @@ export async function POST(request: NextRequest) {
     const file = form.get('document');
     const consent = form.get('consent');
     const expectedPurpose = String(form.get('expectedPurpose') || '').slice(0, 500);
-    const languageCode = String(form.get('language') || 'en');
-    const outputLanguage = LANGUAGE_BY_CODE[languageCode]?.label || 'English';
+    const outputLanguage = 'English';
     if (consent !== 'yes') return NextResponse.json({ error: 'Please read the privacy notice and confirm consent before sending a document for analysis.' }, { status: 400 });
     if (!(file instanceof File)) return NextResponse.json({ error: 'Choose a PDF, JPG, PNG or WEBP document.' }, { status: 400 });
     if (file.size === 0 || file.size > MAX_BYTES) return NextResponse.json({ error: 'The selected file is empty or exceeds the 8 MB limit.' }, { status: 413 });
