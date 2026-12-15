@@ -1,0 +1,49 @@
+name: Import uploaded CampusPulse source
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "import-chunks/**"
+      - ".github/workflows/import-material3-source.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  replace-repository:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out import commit
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Reconstruct and validate the uploaded archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat import-chunks/part*.b64 | base64 --decode > /tmp/campuspulse-material3.tar.xz
+          mkdir -p /tmp/campuspulse-material3
+          tar -xJf /tmp/campuspulse-material3.tar.xz -C /tmp/campuspulse-material3
+          test -f /tmp/campuspulse-material3/CampusPulse/package.json
+          test -f /tmp/campuspulse-material3/CampusPulse/app/layout.tsx
+          test -f /tmp/campuspulse-material3/CampusPulse/app/styles/tokens.css
+
+      - name: Replace repository contents with the uploaded project
+        shell: bash
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf -- {} +
+          cp -a /tmp/campuspulse-material3/CampusPulse/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes detected; refusing to create an empty replacement commit."
+            exit 1
+          fi
+          git commit -m "Replace CampusPulse with uploaded Material 3 source"
+          git push origin HEAD:main
