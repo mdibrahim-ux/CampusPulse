@@ -3,9 +3,17 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight, ArrowUpRight, Bookmark, CalendarClock,
-  FileSearch, GraduationCap, Landmark, ShieldCheck, UserRound, TrainFront,
-  AlertCircle, BookOpenCheck, BriefcaseBusiness, Globe2
+  ArrowRight,
+  ArrowUpRight,
+  Bookmark,
+  CalendarClock,
+  CheckCircle2,
+  FileSearch,
+  GraduationCap,
+  ShieldCheck,
+  UserRound,
+  BriefcaseBusiness,
+  AlertCircle,
 } from 'lucide-react';
 import { scholarshipSchemes } from '@/lib/scholarships';
 import { getProfile, getReminders, getTracker } from '@/lib/storage';
@@ -20,14 +28,20 @@ type ScheduleItem = {
   href: string;
 };
 
-const statusGroups = [
-  { key: 'interested', label: 'Interested', color: 'chart-lime', statuses: ['Interested'] },
-  { key: 'preparing', label: 'Preparing', color: 'chart-black', statuses: ['Preparing'] },
-  { key: 'applied', label: 'Applied', color: 'chart-lime', statuses: ['Applied'] },
-  { key: 'review', label: 'Under review', color: 'chart-black', statuses: ['Under verification'] },
-  { key: 'approved', label: 'Approved', color: 'chart-lime', statuses: ['Approved', 'Awarded'] },
-  { key: 'attention', label: 'Needs attention', color: 'chart-black', statuses: ['Defected', 'Rejected'] }
-] as const;
+const quickLinks = [
+  { href: '/scholarships', title: 'Find scholarships', detail: 'Browse schemes and official application links.', icon: GraduationCap },
+  { href: '/eligibility-checker', title: 'Check eligibility', detail: 'Compare your details with published conditions.', icon: ShieldCheck },
+  { href: '/document-review', title: 'Review documents', detail: 'Understand what a document should contain.', icon: FileSearch },
+  { href: '/services', title: 'Student services', detail: 'Explore transport and education support.', icon: BriefcaseBusiness },
+];
+
+function formatDate(value: string) {
+  return new Date(value + 'T00:00:00').toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
 
 export default function DashboardPage() {
   const [profile, setProfile] = useState<StudentProfile>(blankProfile);
@@ -42,8 +56,12 @@ export default function DashboardPage() {
       setReminders(getReminders());
     };
     sync();
-    const now = new Date();
-    setToday(now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }));
+    setToday(new Date().toLocaleDateString('en-IN', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }));
     window.addEventListener('storage', sync);
     window.addEventListener('campuspulse-profile', sync);
     window.addEventListener('campuspulse-tracker', sync);
@@ -60,9 +78,17 @@ export default function DashboardPage() {
     const todayKey = new Date();
     todayKey.setHours(0, 0, 0, 0);
     const minDate = todayKey.getTime();
+
     const personal: ScheduleItem[] = reminders
       .filter((item) => !item.done && new Date(item.date + 'T00:00:00').getTime() >= minDate)
-      .map((item) => ({ id: item.id, title: item.title, date: item.date, kind: 'Personal reminder', href: '/planner' }));
+      .map((item) => ({
+        id: item.id,
+        title: item.title,
+        date: item.date,
+        kind: 'Personal reminder',
+        href: '/planner',
+      }));
+
     const schemeDates: ScheduleItem[] = scholarshipSchemes
       .filter((scheme) => scheme.studentDeadline && new Date(scheme.studentDeadline + 'T00:00:00').getTime() >= minDate)
       .map((scheme) => ({
@@ -70,222 +96,173 @@ export default function DashboardPage() {
         title: scheme.shortName + ' application date',
         date: scheme.studentDeadline!,
         kind: 'Scheme deadline',
-        href: '/scholarships/' + scheme.id
+        href: '/scholarships/' + scheme.id,
       }));
+
     return [...personal, ...schemeDates].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
   }, [reminders]);
 
-  const profileCompleted = [profile.name, profile.institution, profile.degree, profile.branch, profile.year, profile.state, profile.city].filter(Boolean).length;
+  const profileCompleted = [
+    profile.name,
+    profile.institution,
+    profile.degree,
+    profile.branch,
+    profile.year,
+    profile.state,
+    profile.city,
+  ].filter(Boolean).length;
   const profileProgress = Math.round((profileCompleted / 7) * 100);
-  const initials = profile.name.trim()
-    ? profile.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
-    : '';
 
-  const chartData = statusGroups.map((group) => ({
-    ...group,
-    value: saved.filter((item) => (group.statuses as readonly string[]).includes(item.status)).length
-  }));
-  const chartMax = Math.max(...chartData.map((item) => item.value), 1);
-  const totalTracked = saved.length;
-
-  const quickLinks = [
-    { href: '/eligibility-checker', title: 'Eligibility checker', detail: 'See which schemes may fit your details.', icon: ShieldCheck, tone: 'quick-lime' },
-    { href: '/document-review', title: 'Document review', detail: 'Check what your documents need to show.', icon: FileSearch, tone: 'quick-mint' },
-    { href: '/services', title: 'Student services', detail: 'Explore transport and academic support.', icon: BriefcaseBusiness, tone: 'quick-neutral' },
-    { href: '/sources', title: 'Official sources', detail: 'Open portals and department references.', icon: Globe2, tone: 'quick-neutral' }
-  ];
+  const statusCounts = saved.reduce<Record<string, number>>((counts, item) => {
+    counts[item.status] = (counts[item.status] || 0) + 1;
+    return counts;
+  }, {});
 
   return (
-    <div className="dashboard-page">
-      <header className="dashboard-titlebar">
-        <div className="dashboard-title-copy">
-          <span className="dashboard-date">{today || 'STUDENT SUPPORT / OVERVIEW'} · CAMPUSPULSE TRANSIT</span>
-          <h1>Your next opportunity<br/>is <span className="title-highlight">closer than you think.</span></h1>
-          <p>One clear route through scholarships, documents and student services.</p>
-        </div>
-        <div className="dashboard-title-visual" aria-hidden="true">
-          <span className="title-visual-sign">NEXT STOP <b>YOUR FUTURE</b></span>
-          <svg viewBox="0 0 460 190" fill="none" role="presentation">
-            <path d="M18 152H442" stroke="#17243D" strokeWidth="5" strokeLinecap="round"/>
-            <path d="M18 162H442" stroke="#17243D" strokeWidth="2" strokeDasharray="4 9" strokeLinecap="round"/>
-            <rect x="55" y="47" width="333" height="103" rx="24" fill="#F4C84A" stroke="#17243D" strokeWidth="5"/>
-            <path d="M75 47V35C75 25 83 17 93 17H352C362 17 370 25 370 35V47" fill="#E85A43" stroke="#17243D" strokeWidth="5"/>
-            <rect x="78" y="64" width="68" height="49" rx="9" fill="#E8EBDD" stroke="#17243D" strokeWidth="4"/>
-            <rect x="155" y="64" width="68" height="49" rx="9" fill="#E8EBDD" stroke="#17243D" strokeWidth="4"/>
-            <rect x="232" y="64" width="68" height="49" rx="9" fill="#E8EBDD" stroke="#17243D" strokeWidth="4"/>
-            <rect x="309" y="64" width="55" height="49" rx="9" fill="#5279BA" stroke="#17243D" strokeWidth="4"/>
-            <circle cx="110" cy="84" r="10" fill="#E85A43"/>
-            <path d="M91 105C91 93 99 88 110 88C121 88 129 94 129 105" fill="#E85A43"/>
-            <circle cx="188" cy="82" r="10" fill="#E85A43"/>
-            <path d="M168 105C168 93 177 88 188 88C199 88 208 94 208 105" fill="#E85A43"/>
-            <rect x="244" y="123" width="119" height="12" rx="6" fill="#17243D"/>
-            <circle cx="112" cy="153" r="15" fill="#17243D" stroke="#E8EBDD" strokeWidth="5"/>
-            <circle cx="333" cy="153" r="15" fill="#17243D" stroke="#E8EBDD" strokeWidth="5"/>
-            <path d="M407 49L423 32L439 49M423 32V84" stroke="#17243D" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-            <circle cx="423" cy="96" r="6" fill="#E85A43" stroke="#17243D" strokeWidth="3"/>
-          </svg>
-          <span className="title-visual-route"><TrainFront size={14}/> STUDENT SUPPORT LINE <b>01 — 04</b></span>
-          <i className="title-visual-halftone"/>
-        </div>
-        <div className="dashboard-title-actions">
-          <Link href="/profile" className="dashboard-settings" aria-label="Edit your profile"><UserRound size={18}/></Link>
-          <Link href="/eligibility-checker" className="dashboard-create-button"><span>+</span> Check Eligibility</Link>
-        </div>
-      </header>
-
-      <nav className="dashboard-tabs" aria-label="Student workspace sections">
-        <Link href="/dashboard" className="selected">Overview</Link>
-        <Link href="/scholarships">Scholarships</Link>
-        <Link href="/tracker">My Applications</Link>
-        <Link href="/document-review">Documents</Link>
-        <Link href="/services">Student Services</Link>
-        <Link href="/sources">Official Sources</Link>
-      </nav>
-
-      <div className="dashboard-content-grid">
-        <div className="dashboard-main-column">
-          <div className="dashboard-feature-row">
-            <Link href="/scholarships" className="dashboard-metric-card metric-directory">
-              <div className="metric-card-top">
-                <span className="metric-icon"><GraduationCap size={18}/></span>
-                <span className="metric-label">SCHEME DIRECTORY</span>
-                <ArrowUpRight size={16} className="metric-arrow"/>
-              </div>
-              <div className="metric-value">{String(scholarshipSchemes.length).padStart(2, '0')}</div>
-              <p>Scholarship schemes in the current collection.</p>
-              <div className="metric-card-foot"><span>Browse the directory</span><ArrowRight size={14}/></div>
-            </Link>
-
-            <Link href="/tracker" className="dashboard-metric-card metric-shortlist">
-              <div className="metric-card-top">
-                <span className="metric-icon"><Bookmark size={17}/></span>
-                <span className="metric-label">MY SHORTLIST</span>
-                <ArrowUpRight size={16} className="metric-arrow"/>
-              </div>
-              <div className="metric-value">{String(saved.length).padStart(2, '0')}</div>
-              <p>Scholarship schemes you have saved to follow up.</p>
-              <div className="metric-card-foot"><span>Open saved schemes</span><ArrowRight size={14}/></div>
-            </Link>
-
-            <section className="dashboard-spotlight">
-              <div className="spotlight-orbit spotlight-orbit-one"/>
-              <div className="spotlight-orbit spotlight-orbit-two"/>
-              <div className="spotlight-mark"><BookOpenCheck size={21}/></div>
-              <span className="spotlight-label">A SMARTER NEXT STEP</span>
-              <h2>Find the support<br/>you can move<br/>forward with.</h2>
-              <Link href="/eligibility-checker" className="spotlight-action">Check your eligibility <ArrowRight size={15}/></Link>
-            </section>
+    <div className="cp-dashboard">
+      <section className="cp-welcome">
+        <div className="cp-welcome-copy">
+          <span className="cp-eyebrow"><span /> STUDENT SUPPORT, MADE CLEAR</span>
+          <h1>Make your next step<br /><em>towards support.</em></h1>
+          <p>Find scholarships, check the requirements, prepare your documents and keep your applications organised — all in one place.</p>
+          <div className="cp-welcome-actions">
+            <Link href="/scholarships" className="cp-button cp-button-primary">Explore scholarships <ArrowRight size={16} /></Link>
+            <Link href="/eligibility-checker" className="cp-button cp-button-secondary">Check eligibility</Link>
           </div>
-
-          <section className="dashboard-statistics">
-            <div className="statistics-heading">
-              <div className="statistics-title">
-                <span className="statistics-icon"><Landmark size={17}/></span>
-                <div><span className="statistics-eyebrow">YOUR APPLICATIONS</span><h2>Application overview</h2></div>
-              </div>
-              <div className="statistics-legend">
-                <span><i className="legend-black"/> Saved stages</span>
-                <span><i className="legend-lime"/> Active progress</span>
-              </div>
-            </div>
-
-            {totalTracked > 0 ? (
-              <div className="application-chart" role="img" aria-label={chartData.map((item) => item.label + ': ' + item.value).join(', ')}>
-                <div className="chart-axis">
-                  <span>{chartMax}</span><span>{Math.ceil(chartMax * .75)}</span><span>{Math.ceil(chartMax * .5)}</span><span>{Math.ceil(chartMax * .25)}</span><span>0</span>
-                </div>
-                <div className="chart-columns">
-                  {chartData.map((item) => {
-                    const height = item.value ? Math.max(12, (item.value / chartMax) * 100) : 0;
-                    return (
-                      <div className="chart-column" key={item.key}>
-                        <b className="chart-count">{item.value}</b>
-                        <div className="chart-track">
-                          <span className={'chart-bar-fill ' + item.color} style={{ height: height + '%' }}>
-                            {item.value > 0 && <i/>}
-                          </span>
-                        </div>
-                        <span className="chart-label">{item.label}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : (
-              <div className="chart-empty">
-                <span className="chart-empty-mark"><Bookmark size={19}/></span>
-                <div><b>Your application activity will appear here.</b><p>Save a scholarship to your list and update its status as you progress.</p></div>
-                <Link href="/scholarships">Explore scholarships <ArrowRight size={14}/></Link>
-              </div>
-            )}
-            <div className="statistics-footer">
-              <span><b>{saved.length}</b> saved {saved.length === 1 ? 'scheme' : 'schemes'}</span>
-              <Link href="/tracker">Manage applications <ArrowUpRight size={14}/></Link>
-            </div>
-          </section>
         </div>
+        <aside className="cp-welcome-aside">
+          <div className="cp-welcome-date"><span>Today</span><b>{today || 'Your student workspace'}</b></div>
+          <div className="cp-welcome-divider" />
+          <div className="cp-trust-note">
+            <span><ShieldCheck size={20} /></span>
+            <div><b>Start with verified information</b><p>We link to official scheme sources. The provider makes the final eligibility and award decision.</p></div>
+          </div>
+        </aside>
+      </section>
 
-        <aside className="dashboard-side-column">
-          <div className="dashboard-quick-panel">
-            <div className="side-panel-heading"><span>QUICK ACCESS</span><b>What do you need?</b></div>
-            <div className="quick-link-grid">
+      <section className="cp-stat-grid" aria-label="Your scholarship workspace">
+        <article className="cp-stat-card">
+          <span className="cp-stat-icon"><GraduationCap size={19} /></span>
+          <div><b>{scholarshipSchemes.length}</b><span>Listed schemes</span><small>In the current directory</small></div>
+          <Link href="/scholarships" aria-label="Browse scholarships"><ArrowUpRight size={17} /></Link>
+        </article>
+        <article className="cp-stat-card">
+          <span className="cp-stat-icon"><Bookmark size={18} /></span>
+          <div><b>{saved.length}</b><span>Saved applications</span><small>Your personal shortlist</small></div>
+          <Link href="/tracker" aria-label="View saved applications"><ArrowUpRight size={17} /></Link>
+        </article>
+        <article className="cp-stat-card">
+          <span className="cp-stat-icon"><UserRound size={18} /></span>
+          <div><b>{profileProgress}%</b><span>Profile completed</span><small>{profileCompleted} of 7 student details added</small></div>
+          <Link href="/profile" aria-label="Complete your profile"><ArrowUpRight size={17} /></Link>
+        </article>
+      </section>
+
+      <div className="cp-dashboard-grid">
+        <div className="cp-dashboard-main">
+          <section className="cp-section-card">
+            <div className="cp-section-heading">
+              <div><span className="cp-eyebrow">A GOOD PLACE TO START</span><h2>What would you like to do?</h2><p>Choose a task and CampusPulse will guide you through the next step.</p></div>
+            </div>
+            <div className="cp-quick-grid">
               {quickLinks.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <Link href={item.href} className={'quick-link-card ' + item.tone} key={item.href}>
-                    <span className="quick-link-icon"><Icon size={18}/></span>
-                    <ArrowUpRight size={15} className="quick-link-arrow"/>
+                  <Link href={item.href} className="cp-quick-card" key={item.href}>
+                    <span><Icon size={19} /></span>
                     <b>{item.title}</b>
                     <small>{item.detail}</small>
+                    <i><ArrowUpRight size={15} /></i>
                   </Link>
                 );
               })}
             </div>
-          </div>
-
-          <section className="dashboard-profile-card">
-            <div className="profile-mini-top">
-              <span className="profile-mini-icon">{initials || <UserRound size={18}/>}</span>
-              <span className="profile-mini-tag">PROFILE</span>
-              <ArrowUpRight size={15}/>
-            </div>
-            <div className="profile-mini-copy"><b>{profile.name.trim() || 'Complete your profile'}</b><small>{profile.institution || 'Add your college and study details'}</small></div>
-            <div className="profile-mini-progress"><span><i style={{ width: profileProgress + '%' }}/></span><b>{profileCompleted}/7</b></div>
-            <Link href="/profile" className="profile-mini-link">Update student details <ArrowRight size={13}/></Link>
           </section>
 
-          <section className="dashboard-upcoming">
-            <div className="side-panel-heading"><span>DATES &amp; FOLLOW-UPS</span><Link href="/planner">Planner <ArrowUpRight size={13}/></Link></div>
-            <h2>Coming up</h2>
+          <section className="cp-section-card cp-deadline-card">
+            <div className="cp-section-heading cp-heading-row">
+              <div><span className="cp-eyebrow">DATES & FOLLOW-UPS</span><h2>Coming up</h2><p>Personal reminders and scheme dates recorded in the directory.</p></div>
+              <Link href="/planner" className="cp-text-link">Open planner <ArrowRight size={15} /></Link>
+            </div>
             {upcoming.length ? (
-              <div className="upcoming-list">
-                {upcoming.map((item, index) => (
-                  <Link href={item.href} className="upcoming-item" key={item.id}>
-                    <span className={'upcoming-date upcoming-date-' + (index % 3)}>
-                      <b>{new Date(item.date + 'T00:00:00').getDate()}</b>
-                      <small>{new Date(item.date + 'T00:00:00').toLocaleDateString('en-IN', { month: 'short' })}</small>
-                    </span>
-                    <span className="upcoming-copy"><b>{item.title}</b><small>{item.kind}</small></span>
-                    <ArrowUpRight size={14}/>
+              <div className="cp-upcoming-list">
+                {upcoming.map((item) => (
+                  <Link href={item.href} className="cp-upcoming-item" key={item.id}>
+                    <span className="cp-date-icon"><CalendarClock size={17} /></span>
+                    <span className="cp-upcoming-copy"><b>{item.title}</b><small>{item.kind}</small></span>
+                    <span className="cp-upcoming-date">{formatDate(item.date)}</span>
+                    <ArrowUpRight size={15} />
                   </Link>
                 ))}
               </div>
             ) : (
-              <div className="upcoming-empty">
-                <CalendarClock size={19}/>
-                <b>No upcoming reminders</b>
-                <p>Use your planner to add an application or document follow-up.</p>
-                <Link href="/planner">Add a reminder <ArrowRight size={13}/></Link>
+              <div className="cp-empty-state">
+                <CalendarClock size={21} />
+                <div><b>No upcoming reminders</b><p>Add a personal follow-up in your planner. Check official portals for current scheme dates.</p></div>
+                <Link href="/planner">Add reminder <ArrowRight size={14} /></Link>
               </div>
             )}
-            <p className="upcoming-note"><AlertCircle size={12}/> Confirm scheme dates on the official portal.</p>
+            <p className="cp-source-disclaimer"><AlertCircle size={14} /> Scheme dates are reference information. Confirm the current deadline with the official provider.</p>
           </section>
 
-          <Link href="/services" className="dashboard-community-card">
-            <span><BriefcaseBusiness size={18}/></span>
-            <div><b>Explore student services</b><small>Find transport, academic and campus support.</small></div>
-            <ArrowUpRight size={15}/>
-          </Link>
+          <section className="cp-section-card">
+            <div className="cp-section-heading cp-heading-row">
+              <div><span className="cp-eyebrow">SCHOLARSHIP DIRECTORY</span><h2>Explore schemes</h2><p>A few entries from the current reference collection.</p></div>
+              <Link href="/scholarships" className="cp-text-link">View all schemes <ArrowRight size={15} /></Link>
+            </div>
+            <div className="cp-featured-schemes">
+              {scholarshipSchemes.slice(0, 3).map((scheme) => (
+                <Link href={'/scholarships/' + scheme.id} className="cp-scheme-row" key={scheme.id}>
+                  <span className="cp-scheme-icon"><GraduationCap size={18} /></span>
+                  <span><b>{scheme.shortName}</b><small>{scheme.provider}</small></span>
+                  <ArrowUpRight size={15} />
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <aside className="cp-dashboard-side">
+          <section className="cp-section-card cp-profile-card">
+            <div className="cp-side-heading"><span className="cp-eyebrow">YOUR DETAILS</span><Link href="/profile" aria-label="Edit profile"><ArrowUpRight size={16} /></Link></div>
+            <div className="cp-profile-summary">
+              <span className="cp-profile-large-avatar">{profile.name.trim() ? profile.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() : <UserRound size={20} />}</span>
+              <div><b>{profile.name.trim() || 'Complete your profile'}</b><small>{profile.institution || 'Add your college or institution'}</small></div>
+            </div>
+            <div className="cp-progress-heading"><span>Profile progress</span><b>{profileProgress}%</b></div>
+            <div className="cp-progress-track"><span style={{ width: profileProgress + '%' }} /></div>
+            <p className="cp-profile-hint">{profileProgress === 100 ? 'Your basic student details are filled in.' : 'A few details can make scheme comparisons more useful.'}</p>
+            <Link href="/profile" className="cp-inline-action">Update student details <ArrowRight size={14} /></Link>
+          </section>
+
+          <section className="cp-section-card cp-applications-card">
+            <div className="cp-side-heading"><div><span className="cp-eyebrow">APPLICATION TRACKER</span><h2>Your shortlist</h2></div><Link href="/tracker" aria-label="Open application tracker"><ArrowUpRight size={16} /></Link></div>
+            {saved.length ? (
+              <>
+                <div className="cp-tracker-total"><b>{saved.length}</b><span>{saved.length === 1 ? 'scheme saved' : 'schemes saved'}</span></div>
+                <div className="cp-status-list">
+                  {Object.entries(statusCounts).slice(0, 4).map(([status, count]) => (
+                    <div key={status}><span>{status}</span><b>{count}</b></div>
+                  ))}
+                </div>
+                <Link href="/tracker" className="cp-inline-action">Manage applications <ArrowRight size={14} /></Link>
+              </>
+            ) : (
+              <div className="cp-shortlist-empty">
+                <Bookmark size={20} />
+                <b>No saved scholarships yet</b>
+                <p>Save a scheme from the directory to keep it here.</p>
+                <Link href="/scholarships">Browse scholarships <ArrowRight size={14} /></Link>
+              </div>
+            )}
+          </section>
+
+          <div className="cp-help-card">
+            <span><CheckCircle2 size={19} /></span>
+            <b>Use official sources for final confirmation</b>
+            <p>CampusPulse is an independent guide, not a government portal. Always verify eligibility, dates and documents with the issuing authority.</p>
+            <Link href="/sources">View official sources <ArrowUpRight size={14} /></Link>
+          </div>
         </aside>
       </div>
     </div>
