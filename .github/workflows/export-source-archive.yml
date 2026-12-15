@@ -15,13 +15,13 @@ jobs:
           fetch-depth: 1
       - name: Create source archive
         run: |
-          git archive --format=zip --prefix=CampusPulse/ HEAD -o CampusPulse-full-source.zip
-          sha256sum CampusPulse-full-source.zip
-          unzip -l CampusPulse-full-source.zip | tail -n 3
+          git archive --format=zip --prefix=CampusPulse/ HEAD -o /tmp/CampusPulse-full-source.zip
+          sha256sum /tmp/CampusPulse-full-source.zip
+          unzip -l /tmp/CampusPulse-full-source.zip | tail -n 5
       - name: Upload source archive
         uses: actions/upload-artifact@v4
         with:
           name: CampusPulse-full-source-633f8b2
-          path: CampusPulse-full-source.zip
+          path: /tmp/CampusPulse-full-source.zip
           if-no-files-found: error
           retention-days: 14
