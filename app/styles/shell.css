@@ -418,66 +418,6 @@
   justify-content: space-between;
 }
 
-/* ---- Language Selector ---- */
-.language-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 12px;
-  border-radius: var(--sys-shape-full);
-  background: var(--sys-color-surface);
-  border: 1px solid var(--sys-color-outline-subtle);
-  color: var(--sys-color-on-surface);
-}
-
-.language-control-icon {
-  color: var(--sys-color-primary);
-  display: grid;
-  place-items: center;
-}
-
-.language-select-wrap {
-  display: flex;
-  align-items: center;
-}
-
-.language-select-label {
-  display: none;
-}
-
-.language-control select {
-  border: 0;
-  background: transparent;
-  outline: none;
-  font: var(--sys-type-label-md);
-  color: var(--sys-color-on-surface);
-  cursor: pointer;
-  max-width: 112px;
-}
-
-.language-state {
-  display: inline-flex;
-  align-items: center;
-  color: var(--sys-color-primary);
-}
-
-.language-state.error {
-  color: var(--sys-color-error);
-}
-
-.language-state button {
-  border: 0;
-  background: transparent;
-  padding: 2px;
-  display: grid;
-  place-items: center;
-}
-
-.language-state-label {
-  display: none;
-}
-
 /* ---- Topbar Popovers (Notifications & Profile Menu) ---- */
 .cp-popover-wrap {
   position: relative;
@@ -820,12 +760,6 @@
   color: var(--sys-color-on-primary-container);
 }
 
-.cp-mobile-language {
-  margin-top: 12px;
-  padding-top: 14px;
-  border-top: 1px solid var(--sys-color-outline-subtle);
-}
-
 @media (max-width: 1024px) {
   .cp-sidebar {
     width: 236px;
@@ -857,13 +791,4 @@
     display: none;
   }
 
-  .language-control {
-    display: none;
-  }
-
-  .cp-mobile-language .language-control {
-    display: inline-flex;
-    width: 100%;
-    justify-content: flex-start;
-  }
 }
