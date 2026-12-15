@@ -1,0 +1,27 @@
+name: Export CampusPulse source ZIP
+on:
+  push:
+    branches: [export-source-archive]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out deployed source revision
+        uses: actions/checkout@v4
+        with:
+          ref: 633f8b2e7cc251bc6a0aa5553569dcbd7e1b0723
+          fetch-depth: 1
+      - name: Create source archive
+        run: |
+          git archive --format=zip --prefix=CampusPulse/ HEAD -o CampusPulse-full-source.zip
+          sha256sum CampusPulse-full-source.zip
+          unzip -l CampusPulse-full-source.zip | tail -n 3
+      - name: Upload source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: CampusPulse-full-source-633f8b2
+          path: CampusPulse-full-source.zip
+          if-no-files-found: error
+          retention-days: 14
