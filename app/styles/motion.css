@@ -1,0 +1,98 @@
+/* ==========================================================================
+   CampusPulse — Material 3 Expressive Motion System
+   Natural, purposeful, GPU-friendly transitions & reduced-motion compliance.
+   ========================================================================== */
+
+@keyframes cp-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cp-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes cp-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cp-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cp-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cp-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.cp-spin,
+.spin,
+.language-spinner {
+  animation: cp-spin 0.9s linear infinite;
+}
+
+.cp-animate-in {
+  animation: cp-fade-up var(--sys-motion-short) var(--sys-easing-emphasized) both;
+}
+
+.cp-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--sys-color-surface-container-low) 25%,
+    var(--sys-color-surface-container-high) 50%,
+    var(--sys-color-surface-container-low) 75%
+  );
+  background-size: 200% 100%;
+  animation: cp-shimmer 1.6s ease-in-out infinite;
+  border-radius: var(--sys-shape-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
