@@ -89,14 +89,6 @@ export default function RejectionAnalyzerPage() {
           </div>
         </div>
 
-        <div className="m3-notice" style={{ marginBottom: 20 }}>
-          <span className="m3-notice-icon"><ShieldCheck size={17} /></span>
-          <div className="m3-notice-body">
-            <b>Free, local guidance — no API key required</b>
-            <p>Your remark is analysed in this browser with open-source, rule-based checks. It is not sent to an AI provider or stored by CampusPulse. This is guidance, not an official scholarship decision.</p>
-          </div>
-        </div>
-
         <div className="doc-layout">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
             <form className="m3-card" style={{ display: 'flex', flexDirection: 'column', gap: 18 }} onSubmit={submit}>
