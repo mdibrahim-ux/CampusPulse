@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { reviewDocumentLocally } from '@/lib/local-document-review';
 import {
   AlertTriangle,
   ArrowRight,
@@ -21,6 +22,7 @@ import { PageTransition } from '@/components/ui/page-transition';
 import { useToast } from '@/components/ui/toast';
 
 type Analysis = { analysis: string; notice: string };
+const MAX_FILE_BYTES = 8 * 1024 * 1024;
 
 export default function DocumentReviewPage() {
   const { showToast } = useToast();
@@ -32,6 +34,7 @@ export default function DocumentReviewPage() {
   const [error, setError] = useState('');
   const [result, setResult] = useState<Analysis | null>(null);
   const [readyDocs, setReadyDocs] = useState<string[]>([]);
+  const [progress, setProgress] = useState('');
 
   useEffect(() => {
     const checks = getDocumentChecks();
@@ -52,20 +55,16 @@ export default function DocumentReviewPage() {
     setError('');
     setResult(null);
     try {
-      const body = new FormData();
-      body.append('document', file);
-      body.append('consent', 'yes');
-      body.append('expectedPurpose', purpose);
-      body.append('language', document.documentElement.lang || 'en');
-      const response = await fetch('/api/analyze-document', { method: 'POST', body });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Analysis could not be completed.');
+      if (file.size > MAX_FILE_BYTES) throw new Error('The selected file exceeds the 8 MB limit.');
+      setProgress('Preparing local document review…');
+      const data = await reviewDocumentLocally(file, purpose, setProgress);
       setResult(data);
-      showToast('Document review complete', 'success');
+      showToast('Local document review complete', 'success');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong while reviewing the file.');
     } finally {
       setBusy(false);
+      setProgress('');
     }
   };
 
@@ -74,6 +73,7 @@ export default function DocumentReviewPage() {
     setConsent(false);
     setResult(null);
     setError('');
+    setProgress('');
   };
 
   const readyPct = Math.round((readyDocs.length / documentOptions.length) * 100);
@@ -173,9 +173,7 @@ export default function DocumentReviewPage() {
               <label className="doc-consent">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
                 <span>
-                  I understand this file will be sent to the configured AI analysis provider for this one review.
-                  CampusPulse does not save the uploaded file to its database or browser storage. I have redacted
-                  unnecessary personal identifiers.
+                  I understand this file will be processed locally in this browser using open-source OCR. The document itself is not uploaded to CampusPulse or stored by the website. The OCR engine may download its language model the first time it is used. I have redacted unnecessary personal identifiers.
                 </span>
               </label>
 
@@ -188,7 +186,7 @@ export default function DocumentReviewPage() {
                 >
                   {busy ? (
                     <>
-                      <LoaderCircle size={16} className="cp-spin" /> Reviewing document…
+                      <LoaderCircle size={16} className="cp-spin" /> {progress || 'Reviewing document locally…'}
                     </>
                   ) : (
                     <>
@@ -200,6 +198,8 @@ export default function DocumentReviewPage() {
                   <RotateCcw size={15} /> Clear
                 </button>
               </div>
+
+              {busy && progress && <p style={{ font: 'var(--sys-type-body-sm)', color: 'var(--sys-color-on-surface-muted)' }} aria-live="polite">{progress}</p>}
 
               {error && (
                 <div className="m3-notice m3-notice-error" role="alert">
@@ -218,18 +218,17 @@ export default function DocumentReviewPage() {
               <section className="m3-card" aria-live="polite">
                 <div className="m3-section-header" style={{ marginBottom: 14 }}>
                   <div>
-                    <span className="m3-eyebrow">Document Review Result</span>
+                    <span className="m3-eyebrow">Local OCR Document Review Result</span>
                     <h2>What the reviewer found</h2>
                     <p>{result.notice}</p>
                   </div>
                   <span className="m3-badge m3-badge-success">
-                    <CheckCircle2 size={14} /> Complete
+                    <CheckCircle2 size={14} /> Local review complete
                   </span>
                 </div>
                 <div className="analysis-body">{result.analysis}</div>
                 <p style={{ font: 'var(--sys-type-body-sm)', color: 'var(--sys-color-on-surface-muted)', marginTop: 14 }}>
-                  This review identifies visible legibility and completeness issues. It cannot authenticate a
-                  certificate, validate a QR code with the issuer, or guarantee portal acceptance.
+                  This browser-based review extracts readable text and applies basic document-type and field checks. It cannot authenticate a certificate, validate a QR code with the issuer, verify official records, or guarantee portal acceptance.
                 </p>
               </section>
             )}
@@ -282,7 +281,7 @@ export default function DocumentReviewPage() {
                   <span className="detail-step-num">01</span>
                   <div>
                     <b style={{ display: 'block', font: 'var(--sys-type-label-lg)' }}>Identify</b>
-                    <small style={{ color: 'var(--sys-color-on-surface-muted)' }}>Likely document type and visual confidence.</small>
+                    <small style={{ color: 'var(--sys-color-on-surface-muted)' }}>Likely document type from extracted text.</small>
                   </div>
                 </li>
                 <li>
@@ -296,7 +295,7 @@ export default function DocumentReviewPage() {
                   <span className="detail-step-num">03</span>
                   <div>
                     <b style={{ display: 'block', font: 'var(--sys-type-label-lg)' }}>Inspect</b>
-                    <small style={{ color: 'var(--sys-color-on-surface-muted)' }}>Checks blur, crop, missing seal/date or unreadable fields.</small>
+                    <small style={{ color: 'var(--sys-color-on-surface-muted)' }}>Checks extracted text, key terms and possible missing fields.</small>
                   </div>
                 </li>
                 <li>
@@ -314,8 +313,8 @@ export default function DocumentReviewPage() {
                 <LockKeyhole size={17} />
               </span>
               <div className="m3-notice-body">
-                <b>Zero document storage</b>
-                <p>Files are sent only for the current review and are never stored in CampusPulse.</p>
+                <b>Local document processing</b>
+                <p>Your document is processed in this browser. It is not uploaded to CampusPulse or saved to a server.</p>
               </div>
             </div>
 
@@ -324,8 +323,8 @@ export default function DocumentReviewPage() {
                 <FileCheck2 size={17} />
               </span>
               <div className="m3-notice-body">
-                <b>Checklist stays local</b>
-                <p>Your ticked readiness items are stored privately in this browser.</p>
+                <b>Open-source OCR · No API key</b>
+                <p>Tesseract.js and PDF.js run in the browser. The document-review feature does not require an OpenAI key or paid AI API.</p>
               </div>
             </div>
           </aside>
