@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { analyseRejectionLocally } from '@/lib/local-rejection-analysis';
 import {
   AlertTriangle,
   ArrowRight,
@@ -31,24 +32,17 @@ export default function RejectionAnalyzerPage() {
     setError('');
     setAnalysis('');
     try {
-      const res = await fetch('/api/analyze-rejection', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          scheme,
-          status,
-          stage,
-          reason,
-          documentContext,
-          language: document.documentElement.lang || 'en',
-        }),
+      const report = analyseRejectionLocally({
+        scheme,
+        status,
+        stage,
+        reason,
+        documentContext,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not analyse the remark.');
-      setAnalysis(data.analysis);
-      showToast('Remark analysis ready', 'success');
+      setAnalysis(report);
+      showToast('Local guidance ready', 'success');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong.');
+      setError(err instanceof Error ? err.message : 'Could not prepare guidance for this remark.');
     } finally {
       setBusy(false);
     }
@@ -92,6 +86,14 @@ export default function RejectionAnalyzerPage() {
             >
               Read official NSP SOP <ExternalLink size={13} />
             </a>
+          </div>
+        </div>
+
+        <div className="m3-notice" style={{ marginBottom: 20 }}>
+          <span className="m3-notice-icon"><ShieldCheck size={17} /></span>
+          <div className="m3-notice-body">
+            <b>Free, local guidance — no API key required</b>
+            <p>Your remark is analysed in this browser with open-source, rule-based checks. It is not sent to an AI provider or stored by CampusPulse. This is guidance, not an official scholarship decision.</p>
           </div>
         </div>
 
@@ -175,7 +177,7 @@ export default function RejectionAnalyzerPage() {
                 >
                   {busy ? (
                     <>
-                      <LoaderCircle size={16} className="cp-spin" /> Analysing portal remark…
+                      <LoaderCircle size={16} className="cp-spin" /> Checking the remark locally…
                     </>
                   ) : (
                     <>
@@ -200,11 +202,11 @@ export default function RejectionAnalyzerPage() {
               <section className="m3-card" aria-live="polite">
                 <div className="m3-section-header" style={{ marginBottom: 14 }}>
                   <div>
-                    <span className="m3-eyebrow">Structured Guidance</span>
+                    <span className="m3-eyebrow">Rule-based Guidance</span>
                     <h2>Next steps, explained</h2>
                   </div>
                   <span className="m3-badge m3-badge-success">
-                    <ClipboardList size={14} /> Analysis complete
+                    <ClipboardList size={14} /> Local checks complete
                   </span>
                 </div>
                 <div className="analysis-body">{analysis}</div>
